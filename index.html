@@ -310,7 +310,7 @@ pre{padding:10px;margin-top:7px;font-size:12px;line-height:1.45}
 </div><div class="topbar-actions"><button type="button" class="topbar-action" id="abrir-formal">ORÇAMENTO FORMALIZADO</button><button type="button" class="topbar-action" id="abrir-historico" aria-controls="setor-historico">HISTÓRICO DE ORÇAMENTOS</button></div></header>
 <button type="button" class="cart-action cart-floating" id="abrir-carrinho" aria-expanded="false" aria-controls="setor-carrinho">🛒 Carrinho (<span id="cart-count">0</span>)</button>
 <div class="busca-global" id="busca-container"><label for="busca-material">🔎 Buscar material ou serviço</label><input id="busca-material" name="busca-produtos" type="search" readonly placeholder="Ex.: placa, adesivo, carimbo, cordão..." autocomplete="off" autocapitalize="none" spellcheck="false" aria-controls="busca-resultados" aria-expanded="false"><div class="busca-resultados" id="busca-resultados" hidden></div></div>
-<nav class="sector-tabs" role="tablist" aria-label="Setores de orçamento"><button type="button" class="sector-tab active" role="tab" id="tab-roland" aria-controls="setor-roland" aria-selected="true" data-setor="roland">ROLAND</button><button type="button" class="sector-tab" role="tab" id="tab-externa" aria-controls="setor-externa" aria-selected="false" data-setor="externa">PRODUÇÃO EXTERNA</button><button type="button" class="sector-tab" role="tab" id="tab-blocos" aria-controls="setor-blocos" aria-selected="false" data-setor="blocos">BLOCOS</button><button type="button" class="sector-tab" role="tab" id="tab-impressao" aria-controls="setor-impressao" aria-selected="false" data-setor="impressao">BALCÃO</button><button type="button" class="sector-tab" role="tab" id="tab-servicos" aria-controls="setor-servicos" aria-selected="false" data-setor="servicos">REVELAÇÃO DIGITAL</button><button type="button" class="sector-tab" role="tab" id="tab-ima" aria-controls="setor-ima" aria-selected="false" data-setor="ima">ÍMÃ</button><button type="button" class="sector-tab" role="tab" id="tab-crachas" aria-controls="setor-crachas" aria-selected="false" data-setor="crachas">CRACHÁS</button><button type="button" class="sector-tab" role="tab" id="tab-cordao" aria-controls="setor-cordao" aria-selected="false" data-setor="cordao">CORDÃO</button><button type="button" class="sector-tab" role="tab" id="tab-carimbo" aria-controls="setor-carimbo" aria-selected="false" data-setor="carimbo">CARIMBO</button><button type="button" class="sector-tab" role="tab" id="tab-bottons" aria-controls="setor-bottons" aria-selected="false" data-setor="bottons">BOTTONS</button><button type="button" class="sector-tab finalano-tab" role="tab" id="tab-finalano" aria-controls="setor-finalano" aria-selected="false" data-setor="finalano">🎄 FINAL DE ANO</button><button type="button" class="sector-tab" role="tab" id="tab-grafemimos" aria-controls="setor-grafemimos" aria-selected="false" data-setor="grafemimos">GRAFEMIMOS</button></nav>
+<nav class="sector-tabs" role="tablist" aria-label="Setores de orçamento"><button type="button" class="sector-tab active" role="tab" id="tab-roland" aria-controls="setor-roland" aria-selected="true" data-setor="roland">ROLAND</button><button type="button" class="sector-tab" role="tab" id="tab-externa" aria-controls="setor-externa" aria-selected="false" data-setor="externa">PRODUÇÃO EXTERNA</button><button type="button" class="sector-tab" role="tab" id="tab-blocos" aria-controls="setor-blocos" aria-selected="false" data-setor="blocos">BLOCOS</button><button type="button" class="sector-tab" role="tab" id="tab-impressao" aria-controls="setor-impressao" aria-selected="false" data-setor="impressao">BALCÃO</button><button type="button" class="sector-tab" role="tab" id="tab-servicos" aria-controls="setor-servicos" aria-selected="false" data-setor="servicos">REVELAÇÃO DIGITAL</button><button type="button" class="sector-tab" role="tab" id="tab-ima" aria-controls="setor-ima" aria-selected="false" data-setor="ima">ÍMÃ</button><button type="button" class="sector-tab" role="tab" id="tab-crachas" aria-controls="setor-crachas" aria-selected="false" data-setor="crachas">CRACHÁS</button><button type="button" class="sector-tab" role="tab" id="tab-cordao" aria-controls="setor-cordao" aria-selected="false" data-setor="cordao">CORDÃO</button><button type="button" class="sector-tab" role="tab" id="tab-carimbo" aria-controls="setor-carimbo" aria-selected="false" data-setor="carimbo">CARIMBO</button><button type="button" class="sector-tab" role="tab" id="tab-bottons" aria-controls="setor-bottons" aria-selected="false" data-setor="bottons">BOTTONS</button><button type="button" class="sector-tab" role="tab" id="tab-pulseiras" aria-controls="setor-pulseiras" aria-selected="false" data-setor="pulseiras">PULSEIRAS</button><button type="button" class="sector-tab finalano-tab" role="tab" id="tab-finalano" aria-controls="setor-finalano" aria-selected="false" data-setor="finalano">🎄 FINAL DE ANO</button><button type="button" class="sector-tab" role="tab" id="tab-grafemimos" aria-controls="setor-grafemimos" aria-selected="false" data-setor="grafemimos">GRAFEMIMOS</button></nav>
 <section id="setor-roland" class="sector-content" role="tabpanel" aria-labelledby="tab-roland">
 <div class="workspace"><div class="maincolumn"><section class="panel"><div class="field"><label for="codigo">Digite o código do produto (1 a 21)</label><input id="codigo" placeholder="Digite 1, 2, 3..." inputmode="numeric" maxlength="3" autocomplete="off" autofocus><div class="error" id="erroCodigo"></div></div><div class="field"><label>Produto aparece automaticamente aqui</label><div id="produto"><span class="muted">Digite um código de 1 a 21</span></div></div><div class="field" id="tipoVinil"><label>Tipo de adesivo vinil</label><div class="vinil-opcoes"><label><input type="radio" name="vinil" value="Branco" checked> Branco</label><label><input type="radio" name="vinil" value="Transparente"> Transparente</label></div></div><div class="field" id="roland-lona-acabamento" hidden><label>Acabamento da lona</label><div class="vinil-opcoes"><label><input type="radio" name="roland-lona-acabamento" value="ilhós" checked> Com ilhós</label><label><input type="radio" name="roland-lona-acabamento" value="sem"> Sem acabamento</label></div></div><div class="grid"><div class="field"><label for="largura">Largura (cm)</label><input id="largura" type="text" inputmode="decimal" placeholder="Ex.: 55"></div><div class="field"><label for="altura">Altura (cm)</label><input id="altura" type="text" inputmode="decimal" placeholder="Ex.: 35"></div><div class="field"><label for="quantidade">Quantidade</label><input id="quantidade" type="number" min="1" step="1" placeholder="Ex.: 1"></div></div><div class="field"><label for="prazo">Prazo de produção (automático)</label><input id="prazo" type="text" placeholder="Calculado pelo valor total" readonly><div class="meta">1 dia útil a cada R$ 160,00 do valor total (arredondado para cima).</div></div><div class="error" id="erroValores"></div><div class="field" style="margin-top:10px"><label>Valor para este orçamento</label>
 <div class="vinil-opcoes" id="roland-modo-valor">
@@ -622,6 +622,34 @@ pre{padding:10px;margin-top:7px;font-size:12px;line-height:1.45}
  </div><aside class="panel catalog"><h2 class="catalog-title">Tabela de Bottons</h2><p class="catalog-hint">Valores unitários por tamanho e quantidade. Acima de 100 unidades, mantém-se o valor unitário da tiragem de 100. Clique na linha para selecionar.</p><div class="table-scroll"><table class="external-table"><thead><tr><th>Tamanho</th><th>Qtd.</th><th>À vista</th><th>Normal</th></tr></thead><tbody id="bottons-tabela"></tbody></table></div></aside></div>
 </section>
 
+
+<section id="setor-pulseiras" class="sector-content" role="tabpanel" aria-labelledby="tab-pulseiras" hidden>
+ <div class="workspace"><div class="maincolumn">
+  <section class="panel">
+   <div class="field"><label>Produto selecionado</label><div class="externa-produto">Pulseira Laserband — impressão em preto</div></div>
+   <div class="field"><label for="pulseiras-quantidade">Quantidade</label><select class="blocos-select" id="pulseiras-quantidade"><option value="100">100 unidades</option><option value="200">200 unidades</option><option value="300">300 unidades</option><option value="500">500 unidades</option><option value="1000">1.000 unidades</option></select></div>
+   <div class="field"><label for="pulseiras-prazo">Prazo de produção em dias úteis (opcional)</label><input id="pulseiras-prazo" type="number" min="1" step="1" inputmode="numeric" placeholder="A confirmar"><div class="meta">Preencha após confirmar o prazo com a produção.</div></div>
+   <div class="arte-extra" id="arte-pulseiras"><label class="arte-opcao"><input type="checkbox" id="arte-pulseiras-check"> Adicionar criação de arte</label><div class="arte-valor"><label for="arte-pulseiras-valor">Valor da criação de arte (R$)</label><input type="text" inputmode="decimal" id="arte-pulseiras-valor" placeholder="Ex.: 30,00" autocomplete="off"><div class="arte-aviso" id="arte-pulseiras-erro"></div></div></div>
+   <div class="result"><div><b>Valor total</b><div class="meta">Impressão somente em preto.</div></div><strong id="pulseiras-total">R$ 55,00</strong></div>
+   <div id="pulseiras-erro" class="error" aria-live="polite"></div>
+   <div class="field pix-opcao"><label><input type="checkbox" id="loja-pix-pulseiras"> Incluir chave PIX da loja no final do orçamento</label><p class="catalog-hint">delcastilholoja@gmail.com — Moura Reproduções Ltda</p></div>
+   <div class="buttons"><button type="button" id="pulseiras-copiar">Copiar orçamento</button><button type="button" class="cart-add" data-cart-add="pulseiras">+ Adicionar ao carrinho</button><button type="button" class="secondary" id="pulseiras-limpar">Limpar campos</button></div>
+   <div id="pulseiras-feedback" class="feedback-orcamento" aria-live="polite"></div>
+  </section>
+  <section class="panel preview-panel"><b>Prévia para copiar e colar no WhatsApp</b><pre id="pulseiras-previa"></pre></section>
+ </div><aside class="panel catalog">
+  <h2 class="catalog-title">Pulseira Laserband</h2><p class="catalog-hint">Impressão em preto. Valores totais por quantidade.</p>
+  <img src="assets/pulseira-laserband.png" alt="Exemplos de pulseiras Laserband coloridas com impressão em preto" width="447" height="447" style="display:block;width:100%;max-width:360px;height:auto;margin:12px auto 16px;border-radius:10px">
+  <div class="table-scroll"><table class="external-table"><thead><tr><th>Quantidade</th><th>Valor total</th></tr></thead><tbody id="pulseiras-tabela">
+   <tr data-pulseiras-quantidade="100"><td>100 unidades</td><td>R$ 55,00</td></tr>
+   <tr data-pulseiras-quantidade="200"><td>200 unidades</td><td>R$ 110,00</td></tr>
+   <tr data-pulseiras-quantidade="300"><td>300 unidades</td><td>R$ 155,00</td></tr>
+   <tr data-pulseiras-quantidade="500"><td>500 unidades</td><td>R$ 255,00</td></tr>
+   <tr data-pulseiras-quantidade="1000"><td>1.000 unidades</td><td>R$ 490,00</td></tr>
+  </tbody></table></div>
+ </aside></div>
+</section>
+
 <section id="setor-finalano" class="sector-content" role="tabpanel" aria-labelledby="tab-finalano" hidden>
  <div class="workspace"><div class="maincolumn">
   <section class="panel">
@@ -788,7 +816,7 @@ const money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const decimal=s=>Number(String(s).trim().replace(',','.'));
 
 // Criação de arte: valor único por orçamento (não multiplica pela quantidade).
-const setoresArte=['roland','externa','blocos','imp','serv','ima','cracha','cordao','carimbo','finalano','formal'];
+const setoresArte=['roland','externa','blocos','imp','serv','ima','cracha','cordao','carimbo','pulseiras','finalano','formal'];
 function valorArte(setor){
  const c=document.getElementById('arte-'+setor+'-check');
  if(!c||!c.checked)return 0;
@@ -1813,7 +1841,7 @@ $('formal-pdf').addEventListener('click',async()=>{const cliente=$('formal-clien
 
 
 // Ligar os campos adicionais a cada calculadora.
-const arteAtualizadores={roland:atualiza,externa:atualizaExterna,blocos:()=>atualizarBlocos(),imp:impCalcular,serv:atualizarServicos,ima:imaCalcular,cracha:atualizarCracha,cordao:atualizarCordao,carimbo:carimboCalcular,finalano:finalanoCalcular,formal:formalAtualizar};
+const arteAtualizadores={roland:atualiza,externa:atualizaExterna,blocos:()=>atualizarBlocos(),imp:impCalcular,serv:atualizarServicos,ima:imaCalcular,cracha:atualizarCracha,cordao:atualizarCordao,carimbo:carimboCalcular,pulseiras:pulseirasAtualizar,finalano:finalanoCalcular,formal:formalAtualizar};
 setoresArte.forEach(setor=>{
  const c=document.getElementById('arte-'+setor+'-check');
  const v=document.getElementById('arte-'+setor+'-valor');
@@ -1981,8 +2009,9 @@ $('grafemimos-limpar').addEventListener('click',()=>{resetArte('grafemimos');$('
 $('grafemimos-copiar').addEventListener('click',async()=>{if(!grafemimosMensagem)return;try{await navigator.clipboard.writeText(grafemimosMensagem);}catch(e){const t=document.createElement('textarea');t.value=grafemimosMensagem;document.body.append(t);t.select();document.execCommand('copy');t.remove();}$('grafemimos-feedback').textContent='Orçamento copiado!';});
 grafemimosSelecionar('01');
 
-const buscaSetores={grafemimos:'GRAFEMIMOS',roland:'ROLAND',externa:'PRODUÇÃO EXTERNA',blocos:'BLOCOS',impressao:'BALCÃO',servicos:'REVELAÇÃO DIGITAL',ima:'ÍMÃ',crachas:'CRACHÁS',cordao:'CORDÃO',carimbo:'CARIMBO',bottons:'BOTTONS',finalano:'FINAL DE ANO'};
+const buscaSetores={pulseiras:'PULSEIRAS',grafemimos:'GRAFEMIMOS',roland:'ROLAND',externa:'PRODUÇÃO EXTERNA',blocos:'BLOCOS',impressao:'BALCÃO',servicos:'REVELAÇÃO DIGITAL',ima:'ÍMÃ',crachas:'CRACHÁS',cordao:'CORDÃO',carimbo:'CARIMBO',bottons:'BOTTONS',finalano:'FINAL DE ANO'};
 const buscaCatalogo=[
+ {setor:'pulseiras',nome:'Pulseira Laserband impressão em preto'},
  ...grafemimosProdutos.map(p=>({setor:"grafemimos",codigo:p[0],nome:p[1]+" "+p[2].split("|").join(" ")})),
  ...Object.entries(produtos).map(([codigo,[nome]])=>({setor:'roland',codigo,nome})),
  ...Object.entries(externaProdutos).map(([codigo,p])=>({setor:'externa',codigo,nome:p.nome})),
@@ -2042,6 +2071,35 @@ buscaLista.addEventListener('keydown',e=>{if(e.key==='Escape'){buscaFechar();bus
 document.addEventListener('pointerdown',e=>{if(!$('busca-container').contains(e.target))buscaFechar();});
 
 
+
+
+/* PULSEIRAS: valores totais exatos por tiragem, impressão em preto. */
+const pulseirasPrecos={100:55,200:110,300:155,500:255,1000:490};
+let pulseirasMensagem='';
+function pulseirasAtualizar(){
+ const quantidade=Number($('pulseiras-quantidade').value),base=pulseirasPrecos[quantidade];
+ const prazoRaw=$('pulseiras-prazo').value.trim(),dias=Number(prazoRaw);
+ const erro=!Object.hasOwn(pulseirasPrecos,quantidade)?'Selecione uma quantidade cadastrada.':prazoRaw&&(!Number.isSafeInteger(dias)||dias<1)?'Informe um prazo inteiro de pelo menos 1 dia útil.':'';
+ $('pulseiras-erro').textContent=erro;$('pulseiras-copiar').disabled=!!erro;$('pulseiras-feedback').textContent='';
+ $('pulseiras-total').textContent=money((base||0)+valorArte('pulseiras'));
+ if(erro){pulseirasMensagem='';$('pulseiras-previa').textContent=erro;return;}
+ const prazo=prazoRaw?'até '+dias+' '+(dias===1?'dia útil':'dias úteis'):'a confirmar';
+ let texto='Segue orçamento:\nProduto: Pulseira Laserband (impressão em preto)\nQuantidade: '+quantidade+' unidades\n*VALOR TOTAL: '+money(base+valorArte('pulseiras'))+'*\nPrazo de produção: '+prazo;
+ texto=detalharArteNoOrcamento(texto,'pulseiras',base);
+ pulseirasMensagem=lojaFormatarPix(texto,'pulseiras');$('pulseiras-previa').textContent=pulseirasMensagem;
+}
+$('pulseiras-quantidade').addEventListener('change',pulseirasAtualizar);
+$('pulseiras-prazo').addEventListener('input',pulseirasAtualizar);
+$('loja-pix-pulseiras').addEventListener('change',pulseirasAtualizar);
+$('pulseiras-tabela').addEventListener('click',event=>{const linha=event.target.closest('[data-pulseiras-quantidade]');if(linha){$('pulseiras-quantidade').value=linha.dataset.pulseirasQuantidade;pulseirasAtualizar();}});
+$('pulseiras-limpar').addEventListener('click',()=>{$('pulseiras-quantidade').value='100';$('pulseiras-prazo').value='';resetArte('pulseiras');pulseirasAtualizar();});
+$('pulseiras-copiar').addEventListener('click',async()=>{
+ if(!pulseirasMensagem)return;
+ try{await navigator.clipboard.writeText(pulseirasMensagem);}
+ catch(e){const campo=document.createElement('textarea');campo.value=pulseirasMensagem;document.body.append(campo);campo.select();document.execCommand('copy');campo.remove();}
+ $('pulseiras-feedback').textContent='Orçamento copiado!';
+});
+pulseirasAtualizar();
 
 /* BOTTONS: preços exatos por tiragem, arte inclusa, modalidade manual. */
 const bottonsPrecos={
@@ -2157,6 +2215,7 @@ const cartInfos={
  cordao:{msg:()=>cordaoMensagem,preview:'cordao-previa',val:'cordao-total'},
  carimbo:{msg:()=>carimboMensagem,preview:'carimbo-previa',val:'carimbo-total'},
  bottons:{msg:()=>bottonsMensagem,preview:'bottons-previa',val:'bottons-total'},
+ pulseiras:{msg:()=>pulseirasMensagem,preview:'pulseiras-previa',val:'pulseiras-total'},
  finalano:{msg:()=>finalanoMensagem,preview:'finalano-previa',val:'finalano-total'}
 };
 function cartAdd(setor){
