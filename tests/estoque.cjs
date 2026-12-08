@@ -56,7 +56,7 @@ test('Frontend: inline color stock, counters, adjustments, persistence and exist
  const errors=[],vc=new VirtualConsole();vc.on('jsdomError',error=>errors.push(error.message));
  const key='dc_carimbo_estoque_local_v1';
  const makeWindow=saved=>{const dom=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8'),{url:'https://dcgraficarj.github.io/orcamentos-dc/',runScripts:'dangerously',virtualConsole:vc,beforeParse(w){w.scrollTo=()=>{};w.confirm=()=>true;w.fetch=()=>{throw Error('No server needed');};if(saved)w.localStorage.setItem(key,saved);}});dom.window.eval(fs.readFileSync(path.join(root,'assets/estoque.js'),'utf8'));return dom;};
- const a=makeWindow(),w=a.window,d=w.document,e=id=>d.getElementById(id),tick=()=>new Promise(r=>setTimeout(r,10));let b,c;
+ const a=makeWindow(),w=a.window,d=w.document,e=id=>d.getElementById(id),tick=()=>new Promise(r=>setTimeout(r,10));let b,c,reloaded;
  try{
   assert.deepEqual(errors,[]);e('tab-carimbo').click();assert.equal(e('setor-carimbo').hidden,false);assert.equal(e('setor-estoque').hidden,false);assert(e('setor-carimbo').contains(e('setor-estoque')));assert.equal(e('abrir-estoque'),null);
   assert(e('carimbo-tabela').compareDocumentPosition(e('setor-estoque'))&w.Node.DOCUMENT_POSITION_FOLLOWING);
@@ -84,6 +84,15 @@ test('Frontend: inline color stock, counters, adjustments, persistence and exist
   e('stock-reset').click();await tick();assert.equal(e('stock-units').textContent,'0');
   e('stock-color').value='Bege';e('stock-color-visual').value='#cc1122';e('stock-quantity').value='3';e('stock-add-form').dispatchEvent(new w.Event('submit',{cancelable:true}));await tick();
   assert.equal(e('stock-units').textContent,'3');assert(rowFor('Bege'));assert.equal(JSON.parse(w.localStorage.getItem(key)).items.find(item=>item.cor==='Bege').colorHex,'#cc1122');
+  const deleteButton=rowFor('Bege').querySelector('button[aria-label="Excluir cor Bege"]');
+  assert(deleteButton.querySelector('svg'));
+  w.confirm=()=>false;deleteButton.click();await tick();assert(rowFor('Bege'));
+  w.confirm=prompt=>{assert(prompt.includes('3 un.'));return true;};
+  deleteButton.click();await tick();assert.equal(rowFor('Bege'),undefined);
+  assert.equal(e('stock-units').textContent,'0');
+  assert(e('stock-events').textContent.includes('Cor excluída'));
+  reloaded=makeWindow(w.localStorage.getItem(key));
+  assert(!reloaded.window.document.getElementById('stock-items').textContent.includes('Bege'));
   c=makeWindow(JSON.stringify({version:1,model301ColorsApplied:true,items:[{id:'old',modelo:'301',cor:'Marrom',saldo:4,minimo:2},{id:'old-other',modelo:'302',cor:'Roxo',saldo:6,minimo:2}],events:[]}));
   const ce=id=>c.window.document.getElementById(id);
   assert.equal(ce('stock-units').textContent,'6');
@@ -91,5 +100,5 @@ test('Frontend: inline color stock, counters, adjustments, persistence and exist
   assert.equal(ce('stock-items').rows.length,11);
   assert.deepEqual(errors,[]);
 
- }finally{a.window.close();if(b)b.window.close();if(c)c.window.close();}
+ }finally{a.window.close();if(b)b.window.close();if(c)c.window.close();if(reloaded)reloaded.window.close();}
 });

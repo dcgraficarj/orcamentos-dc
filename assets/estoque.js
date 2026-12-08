@@ -75,6 +75,19 @@
  const cell=(row,text)=>{const td=document.createElement('td');td.textContent=String(text);row.append(td);return td;};
  const button=(container,label,handler,disabled=false)=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.disabled=disabled||storageError;b.addEventListener('click',handler);container.append(b);return b;};
  async function adjust(id,delta){await write(data=>{const item=data.items.find(x=>x.id===id);if(!item)throw Error('Item não encontrado.');if(!count(item.saldo+delta))throw Error('A quantidade não pode ficar negativa ou ultrapassar 1.000.000.');item.saldo+=delta;event(data,item,(delta>0?'Entrada: +':'Saída: ')+delta+' · saldo '+item.saldo);});}
+ async function removeColor(item){
+  if(!confirm('Excluir a cor '+item.cor+' de '+item.modelo+'? Saldo atual: '+item.saldo+' un.'))return;
+  const removed=await write(data=>{
+   const index=data.items.findIndex(current=>current.id===item.id);
+   const current=data.items[index];
+   if(!current||['modelo','cor','colorHex','saldo','minimo'].some(key=>current[key]!==item[key])){
+    throw Error('A cor mudou em outra aba. Confira os dados antes de excluir.');
+   }
+   data.items.splice(index,1);
+   event(data,current,'Cor excluída · saldo anterior: '+current.saldo+' un.');
+  });
+  if(removed&&editing?.id===item.id)cancel();
+ }
  function edit(id){
   const item=state.items.find(x=>x.id===id);
   if(!item)return;
@@ -105,6 +118,10 @@
    editButton.setAttribute('aria-label','Editar cor '+item.cor);
    editButton.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z"/></svg>';
 
+   const deleteButton=button(actions,'',()=>removeColor(item));
+   deleteButton.title='Excluir cor';
+   deleteButton.setAttribute('aria-label','Excluir cor '+item.cor);
+   deleteButton.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6m4-6v6"/></svg>';
    wrap.append(row);
   }
   if(!items.length){const row=document.createElement('tr');cell(row,state.items.length?'Nenhum item encontrado.':'Cadastre o primeiro modelo e cor acima.').colSpan=4;wrap.append(row);}
