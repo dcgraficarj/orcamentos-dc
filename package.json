@@ -1,0 +1,7 @@
+{
+  "name": "dc-grafica-orcamentos",
+  "private": true,
+  "scripts": { "test": "node --test tests/*.cjs" },
+  "engines": { "node": ">=24" },
+  "devDependencies": { "jsdom": "31.0.1" }
+}

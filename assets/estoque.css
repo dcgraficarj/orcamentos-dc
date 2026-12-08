@@ -1,0 +1,13 @@
+.stock-heading,.stock-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stock-heading h2{margin:0}.stock-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0}
+.stock-summary>div{border:1px solid #ddd;border-radius:9px;padding:12px;background:#fafafa}.stock-summary strong{display:block;font-size:25px;margin-top:5px}
+.stock-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stock-grid label{display:block;font-size:12px;font-weight:bold;margin-bottom:4px}
+.stock-grid select,.stock-grid textarea{width:100%;padding:9px;border:1px solid #e2b287;border-radius:7px;background:#fff;color:#2d1c14;font:14px Arial,sans-serif}
+.stock-full{grid-column:1/-1}.stock-actions{display:flex;gap:6px;flex-wrap:wrap}.stock-actions button{padding:7px 9px;font-size:12px}
+.stock-badge{display:inline-block;padding:4px 7px;border-radius:6px;background:#eee;white-space:nowrap}.stock-badge.low{background:#fff0cd;color:#765000}.stock-badge.empty{background:#fde6e6;color:#942525}
+#stock-message{padding:8px 0;min-height:32px}#stock-message[data-error="true"]{color:#b42318}#stock-config{padding:12px;border:1px solid #ddd;border-radius:8px;margin:12px 0}
+.stock-table-wrap{overflow:auto;margin-top:12px}.stock-table-wrap table{min-width:650px}.stock-table-wrap th:last-child,.stock-table-wrap td:last-child{text-align:left;white-space:normal}
+.stock-dialog{border:1px solid #ddd;border-radius:12px;padding:20px;width:min(560px,calc(100% - 24px));color:#2d1c14}.stock-dialog::backdrop{background:rgba(0,0,0,.35)}
+.stock-dialog h3{margin:0 0 14px}.stock-dialog .buttons{justify-content:flex-end}.stock-dialog [role="alert"]{color:#b42318;min-height:20px;margin-top:10px}
+.stock-pending{padding:10px;border:1px solid #e4b95f;background:#fff8e8;border-radius:8px;margin:10px 0}
+@media(max-width:650px){.stock-grid,.stock-summary{grid-template-columns:1fr}.stock-full{grid-column:auto}.stock-summary{gap:6px}.stock-summary strong{display:inline;margin-left:8px;font-size:20px}}

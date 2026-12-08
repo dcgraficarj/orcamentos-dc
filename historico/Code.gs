@@ -22,7 +22,9 @@ function doPost(e){
   const key=props.getProperty('CHAVE');
   if(!key||req.key!==key)throw Error('Chave de acesso inválida.');
   lock=LockService.getScriptLock();lock.waitLock(30000);
-  const ss=SpreadsheetApp.openById(props.getProperty('PLANILHA_ID')),sh=ss.getSheetByName('Orcamentos');
+  const ss=SpreadsheetApp.openById(props.getProperty('PLANILHA_ID'));
+  if(String(req.action||'').startsWith('stock_'))return historicoResposta({ok:true,result:estoqueDispatch(ss,req)});
+  const sh=ss.getSheetByName('Orcamentos');
   const rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,9).getValues():[];
   const idx=rows.findIndex(r=>r[0]===req.id);
   let result;
@@ -61,7 +63,85 @@ function doPost(e){
    sh.getRange(idx+2,7,1,2).setValues([[req.status,now]]);result={status:req.status};
   }else throw Error('Ação inválida.');
   return historicoResposta({ok:true,result});
- }catch(err){return historicoResposta({ok:false,error:err.message});}
+ }catch(err){return historicoResposta({ok:false,error:err.message,rejected:!!err.stockRejected});}
  finally{if(lock)lock.releaseLock();}
 }
 function historicoResposta(data){return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);}
+
+/** Estoque de carimbos: um evento por gravação, sob o mesmo lock do histórico. */
+function estoqueErro(message){const e=new Error(message);e.stockRejected=true;return e;}
+function estoqueTexto(valor, limite, obrigatorio) {
+ const texto=String(valor==null?'':valor).trim();
+ if((obrigatorio&&!texto)||texto.length>limite)throw estoqueErro('Preencha os campos obrigatórios e respeite o tamanho máximo.');
+ return texto;
+}
+function estoqueNumero(valor, minimo) {
+ if(typeof valor!=='number'||!Number.isSafeInteger(valor)||valor<minimo||valor>1000000000)throw estoqueErro('Informe uma quantidade inteira válida.');
+ return valor;
+}
+function estoqueNomeChave(modelo,cor) {
+ return (modelo+'|'+cor).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+}
+function estoqueLer(sh) {
+ const linhas=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,4).getValues():[];
+ const eventos=linhas.map(function(r){return JSON.parse(r[3]);}),itens=Object.create(null);
+ eventos.forEach(function(e){
+  if(e.action==='create')itens[e.itemId]={id:e.itemId,modelo:e.modelo,cor:e.cor,minimo:e.minimo,saldo:0,revision:e.id};
+  const item=itens[e.itemId];if(!item)throw estoqueErro('Histórico do estoque inconsistente. Verifique a planilha.');
+  if(e.action==='edit'){item.modelo=e.modelo;item.cor=e.cor;item.minimo=e.minimo;}
+  item.saldo+=e.delta;item.revision=e.id;
+  if(!Number.isSafeInteger(item.saldo)||item.saldo<0)throw estoqueErro('Saldo inconsistente na planilha de estoque.');
+ });
+ return {eventos:eventos,itens:itens};
+}
+function estoqueRespostaEstado(state, req) {
+ const filtro=req.filter||{},itemId=String(filtro.itemId||''),de=String(filtro.from||''),ate=String(filtro.to||'');
+ const reversos={};state.eventos.forEach(function(e){if(e.reverses)reversos[e.reverses]=true;});
+ const eventos=state.eventos.filter(function(e){return (!itemId||e.itemId===itemId)&&(!de||e.data.slice(0,10)>=de)&&(!ate||e.data.slice(0,10)<=ate);}).reverse();
+ const offset=Math.max(0,Math.floor(Number(req.offset)||0));
+ return {version:1,items:Object.keys(state.itens).map(function(id){return state.itens[id];}),events:eventos.slice(offset,offset+100).map(function(e){return Object.assign({},e,{reversed:!!reversos[e.id]});}),total:eventos.length,offset:offset,updatedAt:Utilities.formatDate(new Date(),'America/Sao_Paulo',"yyyy-MM-dd'T'HH:mm:ss")};
+}
+function estoqueDispatch(ss,req) {
+ const actions=['stock_list','stock_create','stock_edit','stock_move','stock_reverse'];
+ if(actions.indexOf(req.action)<0)throw estoqueErro('Ação de estoque inválida.');
+ let sh=ss.getSheetByName('EstoqueCarimbosEventos');
+ if(!sh){sh=ss.insertSheet('EstoqueCarimbosEventos');sh.appendRow(['ID','Data','Atendente','Evento (JSON)']);sh.setFrozenRows(1);sh.getRange(1,1,1,4).setBackground('#f97316').setFontColor('#ffffff').setFontWeight('bold');sh.setColumnWidth(3,200);sh.setColumnWidth(4,500);}
+ const state=estoqueLer(sh);
+ if(req.action==='stock_list')return estoqueRespostaEstado(state,req);
+ const id=estoqueTexto(req.id,80,true);if(!/^[a-zA-Z0-9-]{10,80}$/.test(id))throw estoqueErro('Identificador inválido.');
+ const p=req.payload||{},signature=JSON.stringify({action:req.action,payload:p});
+ const anterior=state.eventos.find(function(e){return e.id===id;});
+ if(anterior){if(anterior.signature!==signature)throw estoqueErro('Esse identificador já foi usado para outro lançamento.');return {id:id,duplicate:true};}
+ const actor=estoqueTexto(p.actor,100,true),data=Utilities.formatDate(new Date(),'America/Sao_Paulo',"yyyy-MM-dd'T'HH:mm:ss");
+ const e={id:id,data:data,actor:actor,delta:0,signature:signature};
+ if(req.action==='stock_create'||req.action==='stock_edit'){
+  e.modelo=estoqueTexto(p.modelo,100,true);e.cor=estoqueTexto(p.cor,60,true);e.minimo=estoqueNumero(p.minimo,0);
+  const itemId=req.action==='stock_create'?id:estoqueTexto(p.itemId,80,true);
+  const repetido=Object.keys(state.itens).some(function(k){return k!==itemId&&estoqueNomeChave(state.itens[k].modelo,state.itens[k].cor)===estoqueNomeChave(e.modelo,e.cor);});
+  if(repetido)throw estoqueErro('Este modelo e cor já estão cadastrados. Registre uma entrada no item existente.');
+  e.action=req.action==='stock_create'?'create':'edit';e.itemId=itemId;
+  if(e.action==='create'){e.quantity=estoqueNumero(p.initial,0);e.delta=e.quantity;e.type='Saldo inicial';}
+  else{const item=state.itens[itemId];if(!item)throw estoqueErro('Item não encontrado.');if(p.revision!==item.revision)throw estoqueErro('Outro computador alterou este item. Atualize e confira antes de salvar.');e.type='Cadastro atualizado';}
+ }else{
+  e.action=req.action==='stock_move'?'move':'reverse';
+  e.note=estoqueTexto(p.note,300,e.action==='reverse');e.reference=estoqueTexto(p.reference,100,false);
+  if(e.action==='move'){
+   e.itemId=estoqueTexto(p.itemId,80,true);e.quantity=estoqueNumero(p.quantity,1);
+   if(['entrada','saida'].indexOf(p.type)<0)throw estoqueErro('Escolha entrada ou saída.');
+   e.delta=p.type==='entrada'?e.quantity:-e.quantity;e.type=p.type==='entrada'?'Entrada':'Saída';
+  }else{
+   const original=state.eventos.find(function(x){return x.id===p.eventId;});
+   if(!original||original.action!=='move')throw estoqueErro('Só é possível estornar uma entrada ou saída.');
+   if(state.eventos.some(function(x){return x.reverses===original.id;}))throw estoqueErro('Este lançamento já foi estornado.');
+   e.itemId=original.itemId;e.quantity=original.quantity;e.delta=-original.delta;e.reverses=original.id;e.type='Estorno de '+original.type.toLowerCase();
+  }
+  const item=state.itens[e.itemId];if(!item)throw estoqueErro('Item não encontrado.');
+  if(item.saldo+e.delta<0)throw estoqueErro('Saldo insuficiente. Estoque atual: '+item.saldo+'.');
+  if(!Number.isSafeInteger(item.saldo+e.delta)||item.saldo+e.delta>1000000000)throw estoqueErro('Quantidade acima do limite.');
+ }
+ const json=JSON.stringify(e);if(json.length>12000)throw estoqueErro('Lançamento muito extenso.');
+ // Os campos livres ficam em JSON. O único campo de texto visível é protegido contra fórmulas.
+ const safeActor=/^[=+@-]/.test(actor)?"'"+actor:actor;
+ sh.appendRow([id,data,safeActor,json]);SpreadsheetApp.flush();
+ return {id:id};
+}
