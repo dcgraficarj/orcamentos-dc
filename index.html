@@ -51,7 +51,7 @@ pre{padding:10px;margin-top:7px;font-size:12px;line-height:1.45}
 .sector-tab:hover{background:#f5f5f5}
 .sector-tab.active{background:#ededed;border-color:#777;color:#222;box-shadow:0 3px 9px rgba(0,0,0,.1)}
 .sector-tab:focus-visible{outline:3px solid #666;outline-offset:2px}
-.sector-content[hidden]{display:none!important}
+.sector-content[hidden],#carimbo-orcamento[hidden],#carimbo-estoque-acesso[hidden]{display:none!important}
 .empty-sector{max-width:760px;margin:24px auto;padding:34px 26px;text-align:center}
 .empty-sector h2{font-size:22px;margin:0 0 12px;color:#442515}
 .empty-sector p{color:var(--muted);line-height:1.5;margin:0}
@@ -307,7 +307,7 @@ pre{padding:10px;margin-top:7px;font-size:12px;line-height:1.45}
 </div><div class="topbar-actions"><button type="button" class="topbar-action" id="abrir-formal">ORÇAMENTO FORMALIZADO</button><button type="button" class="topbar-action" id="abrir-historico" aria-controls="setor-historico">HISTÓRICO DE ORÇAMENTOS</button></div></header>
 <button type="button" class="cart-action cart-floating" id="abrir-carrinho" aria-expanded="false" aria-controls="setor-carrinho">🛒 Carrinho (<span id="cart-count">0</span>)</button>
 <div class="busca-global" id="busca-container"><label for="busca-material">🔎 Buscar material ou serviço</label><input id="busca-material" name="busca-produtos" type="search" readonly placeholder="Ex.: placa, adesivo, carimbo, cordão..." autocomplete="off" autocapitalize="none" spellcheck="false" aria-controls="busca-resultados" aria-expanded="false"><div class="busca-resultados" id="busca-resultados" hidden></div></div>
-<nav class="sector-tabs" role="tablist" aria-label="Setores de orçamento"><button type="button" class="sector-tab active" role="tab" id="tab-roland" aria-controls="setor-roland" aria-selected="true" data-setor="roland">ROLAND</button><button type="button" class="sector-tab" role="tab" id="tab-externa" aria-controls="setor-externa" aria-selected="false" data-setor="externa">PRODUÇÃO EXTERNA</button><button type="button" class="sector-tab" role="tab" id="tab-blocos" aria-controls="setor-blocos" aria-selected="false" data-setor="blocos">BLOCOS</button><button type="button" class="sector-tab" role="tab" id="tab-impressao" aria-controls="setor-impressao" aria-selected="false" data-setor="impressao">BALCÃO</button><button type="button" class="sector-tab" role="tab" id="tab-servicos" aria-controls="setor-servicos" aria-selected="false" data-setor="servicos">REVELAÇÃO DIGITAL</button><button type="button" class="sector-tab" role="tab" id="tab-ima" aria-controls="setor-ima" aria-selected="false" data-setor="ima">ÍMÃ</button><button type="button" class="sector-tab" role="tab" id="tab-crachas" aria-controls="setor-crachas" aria-selected="false" data-setor="crachas">CRACHÁS</button><button type="button" class="sector-tab" role="tab" id="tab-cordao" aria-controls="setor-cordao" aria-selected="false" data-setor="cordao">CORDÃO</button><button type="button" class="sector-tab" role="tab" id="tab-carimbo" aria-controls="setor-carimbo" aria-selected="false" data-setor="carimbo">CARIMBO</button><button type="button" class="sector-tab" role="tab" id="tab-estoque" aria-controls="setor-estoque" aria-selected="false" data-setor="estoque">ESTOQUE DE CARIMBO</button><button type="button" class="sector-tab" role="tab" id="tab-bottons" aria-controls="setor-bottons" aria-selected="false" data-setor="bottons">BOTTONS</button><button type="button" class="sector-tab" role="tab" id="tab-pulseiras" aria-controls="setor-pulseiras" aria-selected="false" data-setor="pulseiras">PULSEIRAS</button><button type="button" class="sector-tab finalano-tab" role="tab" id="tab-finalano" aria-controls="setor-finalano" aria-selected="false" data-setor="finalano">🎄 FINAL DE ANO</button><button type="button" class="sector-tab" role="tab" id="tab-grafemimos" aria-controls="setor-grafemimos" aria-selected="false" data-setor="grafemimos">GRAFEMIMOS</button></nav>
+<nav class="sector-tabs" role="tablist" aria-label="Setores de orçamento"><button type="button" class="sector-tab active" role="tab" id="tab-roland" aria-controls="setor-roland" aria-selected="true" data-setor="roland">ROLAND</button><button type="button" class="sector-tab" role="tab" id="tab-externa" aria-controls="setor-externa" aria-selected="false" data-setor="externa">PRODUÇÃO EXTERNA</button><button type="button" class="sector-tab" role="tab" id="tab-blocos" aria-controls="setor-blocos" aria-selected="false" data-setor="blocos">BLOCOS</button><button type="button" class="sector-tab" role="tab" id="tab-impressao" aria-controls="setor-impressao" aria-selected="false" data-setor="impressao">BALCÃO</button><button type="button" class="sector-tab" role="tab" id="tab-servicos" aria-controls="setor-servicos" aria-selected="false" data-setor="servicos">REVELAÇÃO DIGITAL</button><button type="button" class="sector-tab" role="tab" id="tab-ima" aria-controls="setor-ima" aria-selected="false" data-setor="ima">ÍMÃ</button><button type="button" class="sector-tab" role="tab" id="tab-crachas" aria-controls="setor-crachas" aria-selected="false" data-setor="crachas">CRACHÁS</button><button type="button" class="sector-tab" role="tab" id="tab-cordao" aria-controls="setor-cordao" aria-selected="false" data-setor="cordao">CORDÃO</button><button type="button" class="sector-tab" role="tab" id="tab-carimbo" aria-controls="setor-carimbo" aria-selected="false" data-setor="carimbo">CARIMBO</button><button type="button" class="sector-tab" role="tab" id="tab-bottons" aria-controls="setor-bottons" aria-selected="false" data-setor="bottons">BOTTONS</button><button type="button" class="sector-tab" role="tab" id="tab-pulseiras" aria-controls="setor-pulseiras" aria-selected="false" data-setor="pulseiras">PULSEIRAS</button><button type="button" class="sector-tab finalano-tab" role="tab" id="tab-finalano" aria-controls="setor-finalano" aria-selected="false" data-setor="finalano">🎄 FINAL DE ANO</button><button type="button" class="sector-tab" role="tab" id="tab-grafemimos" aria-controls="setor-grafemimos" aria-selected="false" data-setor="grafemimos">GRAFEMIMOS</button></nav>
 <section id="setor-roland" class="sector-content" role="tabpanel" aria-labelledby="tab-roland">
 <div class="workspace"><div class="maincolumn"><section class="panel"><div class="field"><label for="codigo">Digite o código do produto (1 a 21)</label><input id="codigo" placeholder="Digite 1, 2, 3..." inputmode="numeric" maxlength="3" autocomplete="off" autofocus><div class="error" id="erroCodigo"></div></div><div class="field"><label>Produto aparece automaticamente aqui</label><div id="produto"><span class="muted">Digite um código de 1 a 21</span></div></div><div class="field" id="tipoVinil"><label>Tipo de adesivo vinil</label><div class="vinil-opcoes"><label><input type="radio" name="vinil" value="Branco" checked> Branco</label><label><input type="radio" name="vinil" value="Transparente"> Transparente</label></div></div><div class="field" id="roland-lona-acabamento" hidden><label>Acabamento da lona</label><div class="vinil-opcoes"><label><input type="radio" name="roland-lona-acabamento" value="ilhós" checked> Com ilhós</label><label><input type="radio" name="roland-lona-acabamento" value="sem"> Sem acabamento</label></div></div><div class="grid"><div class="field"><label for="largura">Largura (cm)</label><input id="largura" type="text" inputmode="decimal" placeholder="Ex.: 55"></div><div class="field"><label for="altura">Altura (cm)</label><input id="altura" type="text" inputmode="decimal" placeholder="Ex.: 35"></div><div class="field"><label for="quantidade">Quantidade</label><input id="quantidade" type="number" min="1" step="1" placeholder="Ex.: 1"></div></div><div class="field"><label for="prazo">Prazo de produção (automático)</label><input id="prazo" type="text" placeholder="Calculado pelo valor total" readonly><div class="meta">1 dia útil a cada R$ 160,00 do valor total (arredondado para cima).</div></div><div class="error" id="erroValores"></div><div class="field" style="margin-top:10px"><label>Valor para este orçamento</label>
 <div class="vinil-opcoes" id="roland-modo-valor">
@@ -565,7 +565,8 @@ pre{padding:10px;margin-top:7px;font-size:12px;line-height:1.45}
 </section>
 
 <section id="setor-carimbo" class="sector-content" role="tabpanel" aria-labelledby="tab-carimbo" hidden>
- <div class="workspace"><div class="maincolumn"><section class="panel">
+ <div id="carimbo-estoque-acesso" class="buttons" style="margin:0 0 12px"><button type="button" class="secondary" id="abrir-estoque" aria-controls="setor-estoque">ESTOQUE DE CARIMBO</button></div>
+ <div id="carimbo-orcamento" class="workspace"><div class="maincolumn"><section class="panel">
  <div class="field"><label>Categoria de carimbo</label><div class="vinil-opcoes" id="carimbo-categorias">
  <label><input type="radio" name="carimbo-categoria" value="automatico" checked> Automático</label>
  <label><input type="radio" name="carimbo-categoria" value="madeira"> Madeira</label>
@@ -588,6 +589,25 @@ pre{padding:10px;margin-top:7px;font-size:12px;line-height:1.45}
  </section><section class="panel preview-panel"><b>Prévia para WhatsApp</b><pre id="carimbo-previa"></pre></section></div>
  <aside class="panel catalog"><h2 class="catalog-title">Tabela de carimbos</h2><p class="catalog-hint">Valores por modelo e acessórios.</p>
  <div class="table-scroll"><table class="external-table"><thead><tr><th>Modelo</th><th>Valor</th></tr></thead><tbody id="carimbo-tabela"></tbody></table></div></aside></div>
+<section id="setor-estoque" class="sector-content" role="region" aria-labelledby="stock-title" hidden>
+ <section class="panel">
+  <div class="stock-heading"><h2 id="stock-title">ESTOQUE DE CARIMBO</h2><button type="button" class="secondary" id="stock-back">Voltar aos carimbos</button></div>
+  <p class="meta">Cadastre o modelo, a cor e a quantidade. Use os botões + e − para atualizar o saldo.</p>
+  <p class="meta">Salvo automaticamente neste navegador e computador.</p>
+  <form id="stock-add-form" class="stock-grid">
+   <div><label for="stock-model">Modelo</label><input id="stock-model" list="stock-model-options" required maxlength="100" placeholder="Ex.: Carimbo nº 301"><datalist id="stock-model-options"></datalist></div>
+   <div><label for="stock-color">Cor</label><input id="stock-color" list="stock-color-options" required maxlength="60" placeholder="Ex.: Preto"><datalist id="stock-color-options"><option value="Preto"><option value="Cinza"><option value="Verde"><option value="Laranja"><option value="Marrom"><option value="Azul bebê"><option value="Verde água"></datalist></div>
+   <div><label for="stock-quantity">Quantidade em estoque</label><input id="stock-quantity" type="number" min="0" max="1000000" step="1" value="0" required></div>
+   <div><label for="stock-minimum">Avisar quando chegar a</label><input id="stock-minimum" type="number" min="0" max="1000000" step="1" value="0" required></div>
+   <div class="stock-full buttons"><button type="submit" id="stock-save-item">Adicionar carimbo</button><button type="button" id="stock-cancel-edit" class="secondary" hidden>Cancelar edição</button></div>
+  </form>
+  <div id="stock-message" role="status" aria-live="polite"></div>
+  <div class="stock-toolbar"><div><label for="stock-search">Buscar modelo ou cor</label><input id="stock-search" type="search" autocomplete="off" placeholder="Ex.: 301 preto"></div><strong>Total: <span id="stock-units">0</span> unidades</strong></div>
+  <div class="stock-table-wrap"><table><thead><tr><th>Modelo</th><th>Cor</th><th>Quantidade</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="stock-items"></tbody></table></div>
+  <details style="margin-top:15px"><summary>Histórico de alterações</summary><div class="stock-table-wrap"><table><thead><tr><th>Data</th><th>Modelo / cor</th><th>Alteração</th></tr></thead><tbody id="stock-events"></tbody></table></div></details>
+  <div class="buttons"><button type="button" class="secondary" id="stock-backup">Baixar backup</button><label class="secondary" style="cursor:pointer;font-size:13px;padding:10px 12px" for="stock-import">Restaurar backup</label><input id="stock-import" type="file" accept="application/json,.json" hidden></div>
+ </section>
+</section>
 </section>
 
 <section id="setor-bottons" class="sector-content" role="tabpanel" aria-labelledby="tab-bottons" hidden>
@@ -680,25 +700,6 @@ pre{padding:10px;margin-top:7px;font-size:12px;line-height:1.45}
    <p class="catalog-hint" id="finalano-imagem-legenda"></p>
   </div>
  </aside></div>
-</section>
-<section id="setor-estoque" class="sector-content" role="tabpanel" aria-labelledby="tab-estoque" hidden>
- <section class="panel">
-  <div class="stock-heading"><h2 id="stock-title">ESTOQUE DE CARIMBO</h2><button type="button" class="secondary" id="stock-back">Voltar aos carimbos</button></div>
-  <p class="meta">Cadastre o modelo, a cor e a quantidade. Use os botões + e − para atualizar o saldo.</p>
-  <p class="meta">Salvo automaticamente neste navegador e computador.</p>
-  <form id="stock-add-form" class="stock-grid">
-   <div><label for="stock-model">Modelo</label><input id="stock-model" list="stock-model-options" required maxlength="100" placeholder="Ex.: Carimbo nº 301"><datalist id="stock-model-options"></datalist></div>
-   <div><label for="stock-color">Cor</label><input id="stock-color" list="stock-color-options" required maxlength="60" placeholder="Ex.: Preto"><datalist id="stock-color-options"><option value="Preto"><option value="Cinza"><option value="Verde"><option value="Laranja"><option value="Marrom"><option value="Azul bebê"><option value="Verde água"></datalist></div>
-   <div><label for="stock-quantity">Quantidade em estoque</label><input id="stock-quantity" type="number" min="0" max="1000000" step="1" value="0" required></div>
-   <div><label for="stock-minimum">Avisar quando chegar a</label><input id="stock-minimum" type="number" min="0" max="1000000" step="1" value="0" required></div>
-   <div class="stock-full buttons"><button type="submit" id="stock-save-item">Adicionar carimbo</button><button type="button" id="stock-cancel-edit" class="secondary" hidden>Cancelar edição</button></div>
-  </form>
-  <div id="stock-message" role="status" aria-live="polite"></div>
-  <div class="stock-toolbar"><div><label for="stock-search">Buscar modelo ou cor</label><input id="stock-search" type="search" autocomplete="off" placeholder="Ex.: 301 preto"></div><strong>Total: <span id="stock-units">0</span> unidades</strong></div>
-  <div class="stock-table-wrap"><table><thead><tr><th>Modelo</th><th>Cor</th><th>Quantidade</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="stock-items"></tbody></table></div>
-  <details style="margin-top:15px"><summary>Histórico de alterações</summary><div class="stock-table-wrap"><table><thead><tr><th>Data</th><th>Modelo / cor</th><th>Alteração</th></tr></thead><tbody id="stock-events"></tbody></table></div></details>
-  <div class="buttons"><button type="button" class="secondary" id="stock-backup">Baixar backup</button><label class="secondary" style="cursor:pointer;font-size:13px;padding:10px 12px" for="stock-import">Restaurar backup</label><input id="stock-import" type="file" accept="application/json,.json" hidden></div>
- </section>
 </section>
 
 <section id="setor-historico" class="sector-content" role="region" aria-labelledby="hist-titulo" hidden>
@@ -1731,6 +1732,8 @@ finalanoSelecionarProduto('');
 // Alternar setores sem recriar os formulários nem perder dados preenchidos.
 const abas = Array.from(document.querySelectorAll('.sector-tab'));
 function abrirSetor(setor, focar=false){
+ const estoqueAberto=setor==='estoque';
+ if(estoqueAberto)setor='carimbo';
  abas.forEach(aba=>{
    const ativo=aba.dataset.setor===setor;
    aba.classList.toggle('active',ativo);
@@ -1740,10 +1743,13 @@ function abrirSetor(setor, focar=false){
  // Os painéis do cabeçalho ficam fora da barra de setores.
  $('setor-formal').hidden=(setor!=='formal');
  $('setor-historico').hidden=(setor!=='historico');
- $('setor-estoque').hidden=(setor!=='estoque');
+ $('setor-estoque').hidden=!estoqueAberto;
+ $('carimbo-orcamento').hidden=estoqueAberto;
+ $('carimbo-estoque-acesso').hidden=estoqueAberto;
   // O carrinho funciona como painel flutuante independente das abas.
  if(focar) ($('tab-'+setor)||$('abrir-'+setor)).focus();
 }
+$('abrir-estoque').addEventListener('click',()=>abrirSetor('estoque'));
 $('voltar-roland-logo').addEventListener('click',event=>{event.preventDefault();abrirSetor('roland');cartToggle(false);window.scrollTo({top:0,behavior:'smooth'});});
 abas.forEach((aba,i)=>{
  aba.addEventListener('click',()=>abrirSetor(aba.dataset.setor));

@@ -61,13 +61,13 @@ test('Frontend: simple local stock, persistence, safe quantities, edits and navi
  };
  const a=makeWindow(),w=a.window,d=w.document,e=id=>d.getElementById(id),tick=()=>new Promise(resolve=>setTimeout(resolve,10));let b;
  try{
-  assert.deepEqual(errors,[]);e('tab-estoque').click();assert.equal(e('setor-estoque').hidden,false);assert.equal(e('stock-units').textContent,'0');assert.equal(e('stock-save-item').disabled,false);
+  assert.deepEqual(errors,[]);assert.equal(e('tab-estoque'),null);e('tab-carimbo').click();assert(e('setor-carimbo').contains(e('abrir-estoque')));e('abrir-estoque').click();assert.equal(e('setor-carimbo').hidden,false);assert.equal(e('tab-carimbo').getAttribute('aria-selected'),'true');assert(e('setor-carimbo').contains(e('setor-estoque')));assert.equal(e('carimbo-orcamento').hidden,true);assert.equal(e('setor-estoque').hidden,false);assert.equal(e('stock-units').textContent,'0');assert.equal(e('stock-save-item').disabled,false);
   const submit=async()=>{e('stock-add-form').dispatchEvent(new w.Event('submit',{cancelable:true}));await tick();};
   e('stock-model').value='Carimbo nº 301';e('stock-color').value='Preto';e('stock-quantity').value='7';await submit();assert.equal(e('stock-units').textContent,'7');
   let buttons=()=>e('stock-items').querySelectorAll('button');buttons()[0].click();await tick();assert.equal(e('stock-units').textContent,'6');buttons()[1].click();await tick();assert.equal(e('stock-units').textContent,'7');
   buttons()[2].click();e('stock-quantity').value='0';await submit();assert.equal(e('stock-units').textContent,'0');assert(buttons()[0].disabled);buttons()[1].click();await tick();assert.equal(e('stock-units').textContent,'1');
   e('stock-model').value='Carimbo nº 301';e('stock-color').value='PRETO';e('stock-quantity').value='10';await submit();assert.equal(e('stock-units').textContent,'1');assert(e('stock-message').textContent.includes('já existem'));
   b=makeWindow(w.localStorage.getItem(key));assert.equal(b.window.document.getElementById('stock-units').textContent,'1');assert.equal(b.window.document.getElementById('stock-items').querySelectorAll('tr').length,1);
-  e('stock-back').click();assert.equal(e('setor-carimbo').hidden,false);assert.equal(e('setor-estoque').hidden,true);assert.equal(d.getElementById('stock-config'),null);assert.deepEqual(errors,[]);
+  e('stock-back').click();assert.equal(e('carimbo-orcamento').hidden,false);assert.equal(e('carimbo-estoque-acesso').hidden,false);assert.equal(e('setor-carimbo').hidden,false);assert.equal(e('setor-estoque').hidden,true);assert.equal(d.getElementById('stock-config'),null);assert.deepEqual(errors,[]);
  }finally{a.window.close();if(b)b.window.close();}
 });
