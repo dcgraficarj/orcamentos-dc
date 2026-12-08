@@ -1745,6 +1745,7 @@ finalanoSelecionarProduto('');
 
 // Alternar setores sem recriar os formulários nem perder dados preenchidos.
 const abas = Array.from(document.querySelectorAll('.sector-tab'));
+const chaveSetorAtivo = 'dc_setor_ativo';
 function abrirSetor(setor, focar=false){
  abas.forEach(aba=>{
    const ativo=aba.dataset.setor===setor;
@@ -1756,6 +1757,7 @@ function abrirSetor(setor, focar=false){
  $('setor-formal').hidden=(setor!=='formal');
  $('setor-historico').hidden=(setor!=='historico');
   // O carrinho funciona como painel flutuante independente das abas.
+ try{sessionStorage.setItem(chaveSetorAtivo,setor)}catch{}
  if(focar) ($('tab-'+setor)||$('abrir-'+setor)).focus();
 }
 $('voltar-roland-logo').addEventListener('click',event=>{event.preventDefault();abrirSetor('roland');cartToggle(false);window.scrollTo({top:0,behavior:'smooth'});});
@@ -2436,5 +2438,9 @@ $('abrir-historico').addEventListener('click',abrirHistorico);
 $('formal-ver-historico').addEventListener('click',abrirHistorico);
 
 cartRender();
+let setorSalvo;
+try{setorSalvo=sessionStorage.getItem(chaveSetorAtivo)}catch{}
+if(setorSalvo==='historico') abrirHistorico();
+else if(setorSalvo==='formal'||abas.some(aba=>aba.dataset.setor===setorSalvo)) abrirSetor(setorSalvo);
 </script>
 <script src="assets/estoque.js?v=5"></script></body></html>
