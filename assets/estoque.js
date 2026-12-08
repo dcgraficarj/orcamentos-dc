@@ -24,30 +24,33 @@
   ['Preto','#222222'],['Azul bebê','#acdff3'],['Roxo','#a374cf'],
   ['Vermelho','#e3262e'],['Amarelo','#f5cc32'],['Azul escuro','#194baf'],
   ['Verde','#39884b'],['Rosa','#ec3980'],['Laranja','#ff821c'],
-  ['Cinza','#969696'],['Branco','#ffffff']
+  ['Cinza','#969696'],['Branco','#ffffff'],['Marrom','#805d50'],['Verde água','#7ed5c3']
  ];
- const colors={'marrom':'#805d50','verde agua':'#7ed5c3',...Object.fromEntries(model301Colors.map(([cor,hex])=>[norm(cor),hex]))};
+ const colors=Object.fromEntries(model301Colors.map(([cor,hex])=>[norm(cor),hex]));
  function apply301Colors(data){
-  if(data.model301ColorsApplied===true)return data;
-  for(const [cor,colorHex] of model301Colors){
-   const matches=data.items.filter(item=>is301(item.modelo)&&norm(item.cor)===norm(cor));
-   for(const item of matches){
-    if(item.saldo>0)event(data,item,'Ajuste de saldo: '+item.saldo+' → 0');
-    item.saldo=0;
-   }
-   if(!matches.length)data.items.push({id:'nykon-301-'+norm(cor).replaceAll(' ','-'),modelo:model301,cor,colorHex,saldo:0,minimo:2});
+  if(data.model301ResetApplied===true)return data;
+  const registeredColors=new Set();
+  for(const item of data.items){
+   if(!is301(item.modelo))continue;
+   registeredColors.add(norm(item.cor));
+   if(item.saldo>0)event(data,item,'Ajuste de saldo: '+item.saldo+' → 0');
+   item.saldo=0;
   }
-  data.model301ColorsApplied=true;
+  for(const [cor,colorHex] of model301Colors){
+   if(registeredColors.has(norm(cor)))continue;
+   data.items.push({id:'nykon-301-'+norm(cor).replaceAll(' ','-'),modelo:model301,cor,colorHex,saldo:0,minimo:2});
+  }
+  data.model301ResetApplied=true;
   return data;
  }
  function initial(){
-  return apply301Colors({version:1,items:[['Marrom',2],['Verde água',1]].map(([cor,saldo],i)=>({id:'initial-color-'+(i===0?4:6),modelo:model301,cor,saldo,minimo:2})),events:[]});
+  return apply301Colors({version:1,items:[],events:[]});
  }
  function read(){
   const raw=localStorage.getItem(key);
   if(!raw)return initial();
   const data=validate(JSON.parse(raw));
-  return !data.items.length&&!data.events.length&&!data.model301ColorsApplied?initial():apply301Colors(data);
+  return !data.items.length&&!data.events.length&&!data.model301ResetApplied?initial():apply301Colors(data);
  }
  function event(data,item,text){data.events.unshift({data:new Date().toISOString(),item:item.modelo+' / '+item.cor,text});}
  async function write(change){
@@ -97,7 +100,7 @@
   el('stock-search').value='';
   render();
  });
- el('stock-cancel-edit').addEventListener('click',cancel);el('stock-search').addEventListener('input',render);el('stock-reset').addEventListener('click',()=>{if(!confirm('Restaurar as quantidades iniciais? O saldo atual será substituído: 2 marrons, 1 verde água e as demais cores zeradas.'))return;write(data=>{data.items=initial().items;data.events.unshift({data:new Date().toISOString(),item:'Estoque de carimbos',text:'Estoque inicial restaurado · 3 unidades'});});});
+ el('stock-cancel-edit').addEventListener('click',cancel);el('stock-search').addEventListener('input',render);el('stock-reset').addEventListener('click',()=>{if(!confirm('Restaurar as quantidades iniciais? O saldo atual será substituído: todas as cores do Nykon 301 começam com 0 unidades.'))return;write(data=>{data.items=initial().items;data.events.unshift({data:new Date().toISOString(),item:'Estoque de carimbos',text:'Estoque inicial restaurado · 0 unidades'});});});
  el('stock-backup').addEventListener('click',()=>{try{const data=read(),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='Estoque_Carimbo_'+new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(error){msg(error.message,true);}});
  el('stock-import').addEventListener('change',async e=>{
   try{const file=e.target.files[0];if(!file)return;if(file.size>5000000)throw Error('Arquivo muito grande.');const data=apply301Colors(validate(JSON.parse(await file.text())));if(!confirm('Restaurar este backup e substituir o estoque salvo neste navegador?'))return;
