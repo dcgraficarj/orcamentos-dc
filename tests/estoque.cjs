@@ -51,23 +51,23 @@ test('A lost response after append is safe to retry; formulas remain literal',()
  assert.equal(s.sheets.EstoqueCarimbosEventos.rows[1][2],"'=1+1");assert.equal(s.call({action:'stock_list',filter:{itemId:'other'}}).result.events.length,0);
 });
 
-test('Frontend: connect, register, shared balance, pending retry, navigation and safe empty state',async()=>{
+test('Frontend: simple local stock, persistence, safe quantities, edits and navigation',async()=>{
  const {JSDOM,VirtualConsole}=require(process.env.JSDOM_PATH||'jsdom');
- const s=service(),errors=[],vc=new VirtualConsole();vc.on('jsdomError',error=>errors.push(error.message));let loseNext=false;
- const makeWindow=()=>{
-  const dom=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8'),{url:'https://dcgraficarj.github.io/orcamentos-dc/',runScripts:'dangerously',virtualConsole:vc,beforeParse(w){w.scrollTo=()=>{};w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};w.fetch=async(url,options)=>{const result=s.call(JSON.parse(options.body));if(loseNext){loseNext=false;throw Error('Simulated lost response');}return {json:async()=>result};};}});
+ const errors=[],vc=new VirtualConsole();vc.on('jsdomError',error=>errors.push(error.message));
+ const key='dc_carimbo_estoque_local_v1';
+ const makeWindow=saved=>{
+  const dom=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8'),{url:'https://dcgraficarj.github.io/orcamentos-dc/',runScripts:'dangerously',virtualConsole:vc,beforeParse(w){w.scrollTo=()=>{};w.fetch=()=>{throw Error('Local inventory must not call a server');};if(saved)w.localStorage.setItem(key,saved);}});
   dom.window.eval(fs.readFileSync(path.join(root,'assets/estoque.js'),'utf8'));return dom;
  };
- const a=makeWindow(),b=makeWindow(),w=a.window,d=w.document,e=id=>d.getElementById(id),tick=()=>new Promise(resolve=>setTimeout(resolve,20));
+ const a=makeWindow(),w=a.window,d=w.document,e=id=>d.getElementById(id),tick=()=>new Promise(resolve=>setTimeout(resolve,10));let b;
  try{
-  assert.deepEqual(errors,[]);e('tab-carimbo').click();e('abrir-estoque').click();assert.equal(e('setor-estoque').hidden,false);assert.equal(e('stock-units').textContent,'—');assert(e('stock-new').disabled);
-  const connect=async dom=>{const x=id=>dom.window.document.getElementById(id);x('stock-url').value='https://script.google.com/macros/s/test/exec';x('stock-key').value='test-key-'.repeat(5);x('stock-connect').click();await tick();};
-  await connect(a);assert.equal(e('stock-units').textContent,'0');assert.equal(e('stock-new').disabled,false);
-  e('stock-new').click();e('stock-model').value='Carimbo nº 301';e('stock-color').value='Preto';e('stock-initial').value='7';e('stock-minimum').value='2';e('stock-item-actor').value='Samantha Nascimento';e('stock-item-form').dispatchEvent(new w.Event('submit',{cancelable:true}));await tick();assert.equal(e('stock-units').textContent,'7');
-  await connect(b);assert.equal(b.window.document.getElementById('stock-units').textContent,'7','Another computer sees the same balance');
-  e('stock-items').querySelector('button').click();e('stock-move-quantity').value='3';e('stock-move-actor').value='Paulo Sérgio';loseNext=true;e('stock-move-form').dispatchEvent(new w.Event('submit',{cancelable:true}));await tick();assert.equal(e('stock-pending').hidden,false);assert(e('stock-new').disabled);
-  e('stock-retry').click();await tick();assert.equal(e('stock-pending').hidden,true);assert.equal(e('stock-units').textContent,'10');assert.equal(s.call({action:'stock_list'}).result.total,2,'Retry did not duplicate the entry');
-  b.window.document.getElementById('stock-refresh').click();await tick();assert.equal(b.window.document.getElementById('stock-units').textContent,'10');
-  e('stock-back').click();assert.equal(e('setor-carimbo').hidden,false);assert.equal(e('setor-estoque').hidden,true);assert.deepEqual(errors,[]);
- }finally{a.window.close();b.window.close();}
+  assert.deepEqual(errors,[]);e('tab-estoque').click();assert.equal(e('setor-estoque').hidden,false);assert.equal(e('stock-units').textContent,'0');assert.equal(e('stock-save-item').disabled,false);
+  const submit=async()=>{e('stock-add-form').dispatchEvent(new w.Event('submit',{cancelable:true}));await tick();};
+  e('stock-model').value='Carimbo nº 301';e('stock-color').value='Preto';e('stock-quantity').value='7';await submit();assert.equal(e('stock-units').textContent,'7');
+  let buttons=()=>e('stock-items').querySelectorAll('button');buttons()[0].click();await tick();assert.equal(e('stock-units').textContent,'6');buttons()[1].click();await tick();assert.equal(e('stock-units').textContent,'7');
+  buttons()[2].click();e('stock-quantity').value='0';await submit();assert.equal(e('stock-units').textContent,'0');assert(buttons()[0].disabled);buttons()[1].click();await tick();assert.equal(e('stock-units').textContent,'1');
+  e('stock-model').value='Carimbo nº 301';e('stock-color').value='PRETO';e('stock-quantity').value='10';await submit();assert.equal(e('stock-units').textContent,'1');assert(e('stock-message').textContent.includes('já existem'));
+  b=makeWindow(w.localStorage.getItem(key));assert.equal(b.window.document.getElementById('stock-units').textContent,'1');assert.equal(b.window.document.getElementById('stock-items').querySelectorAll('tr').length,1);
+  e('stock-back').click();assert.equal(e('setor-carimbo').hidden,false);assert.equal(e('setor-estoque').hidden,true);assert.equal(d.getElementById('stock-config'),null);assert.deepEqual(errors,[]);
+ }finally{a.window.close();if(b)b.window.close();}
 });
