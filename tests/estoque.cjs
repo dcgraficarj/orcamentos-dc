@@ -51,23 +51,20 @@ test('A lost response after append is safe to retry; formulas remain literal',()
  assert.equal(s.sheets.EstoqueCarimbosEventos.rows[1][2],"'=1+1");assert.equal(s.call({action:'stock_list',filter:{itemId:'other'}}).result.events.length,0);
 });
 
-test('Frontend: simple local stock, persistence, safe quantities, edits and navigation',async()=>{
+test('Frontend: inline color stock, counters, adjustments, persistence and existing data',async()=>{
  const {JSDOM,VirtualConsole}=require(process.env.JSDOM_PATH||'jsdom');
  const errors=[],vc=new VirtualConsole();vc.on('jsdomError',error=>errors.push(error.message));
  const key='dc_carimbo_estoque_local_v1';
- const makeWindow=saved=>{
-  const dom=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8'),{url:'https://dcgraficarj.github.io/orcamentos-dc/',runScripts:'dangerously',virtualConsole:vc,beforeParse(w){w.scrollTo=()=>{};w.fetch=()=>{throw Error('Local inventory must not call a server');};if(saved)w.localStorage.setItem(key,saved);}});
-  dom.window.eval(fs.readFileSync(path.join(root,'assets/estoque.js'),'utf8'));return dom;
- };
- const a=makeWindow(),w=a.window,d=w.document,e=id=>d.getElementById(id),tick=()=>new Promise(resolve=>setTimeout(resolve,10));let b;
+ const makeWindow=saved=>{const dom=new JSDOM(fs.readFileSync(path.join(root,'index.html'),'utf8'),{url:'https://dcgraficarj.github.io/orcamentos-dc/',runScripts:'dangerously',virtualConsole:vc,beforeParse(w){w.scrollTo=()=>{};w.confirm=()=>true;w.fetch=()=>{throw Error('No server needed');};if(saved)w.localStorage.setItem(key,saved);}});dom.window.eval(fs.readFileSync(path.join(root,'assets/estoque.js'),'utf8'));return dom;};
+ const a=makeWindow(),w=a.window,d=w.document,e=id=>d.getElementById(id),tick=()=>new Promise(r=>setTimeout(r,10));let b,c;
  try{
-  assert.deepEqual(errors,[]);assert.equal(e('tab-estoque'),null);e('tab-carimbo').click();assert(e('setor-carimbo').contains(e('abrir-estoque')));e('abrir-estoque').click();assert.equal(e('setor-carimbo').hidden,false);assert.equal(e('tab-carimbo').getAttribute('aria-selected'),'true');assert(e('setor-carimbo').contains(e('setor-estoque')));assert.equal(e('carimbo-orcamento').hidden,true);assert.equal(e('setor-estoque').hidden,false);assert.equal(e('stock-units').textContent,'0');assert.equal(e('stock-save-item').disabled,false);
-  const submit=async()=>{e('stock-add-form').dispatchEvent(new w.Event('submit',{cancelable:true}));await tick();};
-  e('stock-model').value='Carimbo nº 301';e('stock-color').value='Preto';e('stock-quantity').value='7';await submit();assert.equal(e('stock-units').textContent,'7');
-  let buttons=()=>e('stock-items').querySelectorAll('button');buttons()[0].click();await tick();assert.equal(e('stock-units').textContent,'6');buttons()[1].click();await tick();assert.equal(e('stock-units').textContent,'7');
-  buttons()[2].click();e('stock-quantity').value='0';await submit();assert.equal(e('stock-units').textContent,'0');assert(buttons()[0].disabled);buttons()[1].click();await tick();assert.equal(e('stock-units').textContent,'1');
-  e('stock-model').value='Carimbo nº 301';e('stock-color').value='PRETO';e('stock-quantity').value='10';await submit();assert.equal(e('stock-units').textContent,'1');assert(e('stock-message').textContent.includes('já existem'));
-  b=makeWindow(w.localStorage.getItem(key));assert.equal(b.window.document.getElementById('stock-units').textContent,'1');assert.equal(b.window.document.getElementById('stock-items').querySelectorAll('tr').length,1);
-  e('stock-back').click();assert.equal(e('carimbo-orcamento').hidden,false);assert.equal(e('carimbo-estoque-acesso').hidden,false);assert.equal(e('setor-carimbo').hidden,false);assert.equal(e('setor-estoque').hidden,true);assert.equal(d.getElementById('stock-config'),null);assert.deepEqual(errors,[]);
- }finally{a.window.close();if(b)b.window.close();}
+  assert.deepEqual(errors,[]);e('tab-carimbo').click();assert.equal(e('setor-carimbo').hidden,false);assert.equal(e('setor-estoque').hidden,false);assert(e('setor-carimbo').contains(e('setor-estoque')));assert.equal(e('abrir-estoque'),null);
+  assert(e('carimbo-tabela').compareDocumentPosition(e('setor-estoque'))&w.Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.equal(e('stock-units').textContent,'19');assert.equal(e('stock-colors').textContent,'7');assert.equal(e('stock-low').textContent,'5');assert.equal(e('stock-items').rows.length,7);
+  const first=()=>e('stock-items').rows[0];first().querySelectorAll('button')[0].click();await tick();assert.equal(e('stock-units').textContent,'18');first().querySelectorAll('button')[1].click();await tick();assert.equal(e('stock-units').textContent,'19');
+  for(let i=0;i<7;i++){first().querySelectorAll('button')[0].click();await tick();}assert.equal(first().cells[1].textContent,'0');assert(first().querySelector('button').disabled);assert.equal(e('stock-colors').textContent,'6');
+  b=makeWindow(w.localStorage.getItem(key));assert.equal(b.window.document.getElementById('stock-units').textContent,'12');
+  e('stock-reset').click();await tick();assert.equal(e('stock-units').textContent,'19');
+  c=makeWindow(JSON.stringify({version:1,items:[{id:'old',modelo:'301',cor:'Roxo',saldo:4,minimo:2}],events:[]}));assert.equal(c.window.document.getElementById('stock-units').textContent,'4');assert(c.window.document.getElementById('stock-items').textContent.includes('Roxo'));assert.deepEqual(errors,[]);
+ }finally{a.window.close();if(b)b.window.close();if(c)c.window.close();}
 });

@@ -16,7 +16,9 @@
   for(const event of data.events)if(!event||typeof event.data!=='string'||typeof event.item!=='string'||typeof event.text!=='string')throw Error('Há um registro inválido no histórico.');
   return data;
  }
- function read(){const raw=localStorage.getItem(key);return raw?validate(JSON.parse(raw)):{version:1,items:[],events:[]};}
+ const initial=()=>({version:1,items:[['Preto',7],['Cinza',5],['Verde',1],['Laranja',1],['Marrom',2],['Azul bebê',2],['Verde água',1]].map(([cor,saldo],i)=>({id:'initial-color-'+i,modelo:'Carimbo',cor,saldo,minimo:2})),events:[]});
+ const colors={'preto':'#222222','cinza':'#969696','verde':'#39884b','laranja':'#ff821c','marrom':'#805d50','azul bebe':'#acdff3','verde agua':'#7ed5c3'};
+ function read(){const raw=localStorage.getItem(key);if(!raw)return initial();const data=validate(JSON.parse(raw));return !data.items.length&&!data.events.length?initial():data;}
  function event(data,item,text){data.events.unshift({data:new Date().toISOString(),item:item.modelo+' / '+item.cor,text});}
  async function write(change){
   const operation=()=>{
@@ -33,16 +35,18 @@
  function cancel(){editing=null;el('stock-add-form').reset();el('stock-save-item').textContent='Adicionar carimbo';el('stock-cancel-edit').hidden=true;}
  function render(){
   const wrap=el('stock-items');wrap.replaceChildren();const words=norm(el('stock-search').value).split(/\s+/).filter(Boolean);
-  const items=state.items.filter(item=>words.every(word=>norm(item.modelo+' '+item.cor).includes(word))).sort((a,b)=>(a.modelo+' '+a.cor).localeCompare(b.modelo+' '+b.cor,'pt-BR'));
+  const items=state.items.filter(item=>words.every(word=>norm(item.modelo+' '+item.cor).includes(word)));
   for(const item of items){
-   const row=document.createElement('tr');cell(row,item.modelo);cell(row,item.cor);cell(row,item.saldo);
-   const badge=document.createElement('span');badge.className='stock-badge'+(item.saldo===0?' empty':item.saldo<=item.minimo?' low':'');badge.textContent=item.saldo===0?'Sem estoque':item.saldo<=item.minimo?'Estoque baixo':'Disponível';cell(row,'').append(badge);
-   const actions=cell(row,'');actions.className='stock-actions';button(actions,'−',()=>adjust(item.id,-1),item.saldo===0);button(actions,'+',()=>adjust(item.id,1),item.saldo===1000000);button(actions,'Editar',()=>edit(item.id));
-   if(item.saldo===0)button(actions,'Remover',()=>write(data=>{const current=data.items.find(x=>x.id===item.id);if(!current||current.saldo!==0)throw Error('Só é possível remover um cadastro sem estoque.');event(data,current,'Cadastro removido (saldo zero)');data.items=data.items.filter(x=>x.id!==item.id);}));
+   const row=document.createElement('tr'),colorCell=cell(row,''),swatch=document.createElement('span');swatch.className='stock-swatch';swatch.style.backgroundColor=colors[norm(item.cor)]||'#cccccc';colorCell.append(swatch,document.createTextNode(item.cor));
+   if(new Set(state.items.map(x=>x.modelo)).size>1){const model=document.createElement('small');model.className='stock-model-note';model.textContent=item.modelo;colorCell.append(model);}
+   cell(row,item.saldo);
+   const badge=document.createElement('span');badge.className='stock-badge'+(item.saldo===0?' empty':item.saldo<=item.minimo?' low':'');badge.textContent=item.saldo===0?'Sem estoque':item.saldo<=item.minimo?'Baixo':'Disponível';cell(row,'').append(badge);
+   const actions=cell(row,'');actions.className='stock-actions';button(actions,'−',()=>adjust(item.id,-1),item.saldo===0);button(actions,'+',()=>adjust(item.id,1),item.saldo===1000000);
+
    wrap.append(row);
   }
-  if(!items.length){const row=document.createElement('tr');cell(row,state.items.length?'Nenhum item encontrado.':'Cadastre o primeiro modelo e cor acima.').colSpan=5;wrap.append(row);}
-  el('stock-units').textContent=String(state.items.reduce((sum,item)=>sum+item.saldo,0));const history=el('stock-events');history.replaceChildren();
+  if(!items.length){const row=document.createElement('tr');cell(row,state.items.length?'Nenhum item encontrado.':'Cadastre o primeiro modelo e cor acima.').colSpan=4;wrap.append(row);}
+  el('stock-units').textContent=String(state.items.reduce((sum,item)=>sum+item.saldo,0));el('stock-colors').textContent=String(new Set(state.items.filter(item=>item.saldo>0).map(item=>norm(item.cor))).size);el('stock-low').textContent=String(state.items.filter(item=>item.saldo<=item.minimo).length);const history=el('stock-events');history.replaceChildren();
   for(const entry of state.events.slice(0,100)){const row=document.createElement('tr');const date=new Date(entry.data);cell(row,Number.isNaN(date.getTime())?entry.data:date.toLocaleString('pt-BR'));cell(row,entry.item);cell(row,entry.text);history.append(row);}
   if(!state.events.length){const row=document.createElement('tr');cell(row,'Nenhuma alteração registrada.').colSpan=3;history.append(row);}
   el('stock-save-item').disabled=storageError;
@@ -56,7 +60,7 @@
    else{const created={id:crypto.randomUUID(),...item};data.items.push(created);event(data,created,'Cadastro inicial · quantidade '+item.saldo);}
   });if(saved)cancel();
  });
- el('stock-cancel-edit').addEventListener('click',cancel);el('stock-search').addEventListener('input',render);el('stock-back').addEventListener('click',()=>abrirSetor('carimbo'));
+ el('stock-cancel-edit').addEventListener('click',cancel);el('stock-search').addEventListener('input',render);el('stock-reset').addEventListener('click',()=>{if(!confirm('Restaurar as quantidades iniciais? O saldo atual será substituído: 7 pretos, 5 cinzas, 1 verde, 1 laranja, 2 marrons, 2 azul bebê e 1 verde água.'))return;write(data=>{data.items=initial().items;data.events.unshift({data:new Date().toISOString(),item:'Estoque de carimbos',text:'Estoque inicial restaurado · 19 unidades'});});});
  el('stock-backup').addEventListener('click',()=>{try{const data=read(),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='Estoque_Carimbo_'+new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(error){msg(error.message,true);}});
  el('stock-import').addEventListener('change',async e=>{
   try{const file=e.target.files[0];if(!file)return;if(file.size>5000000)throw Error('Arquivo muito grande.');const data=validate(JSON.parse(await file.text()));if(!confirm('Restaurar este backup e substituir o estoque salvo neste navegador?'))return;
