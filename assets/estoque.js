@@ -21,26 +21,37 @@
   return data;
  }
  const model301Colors=[
-  ['Preto','#222222'],['Azul bebê','#acdff3'],['Roxo','#a374cf'],
-  ['Vermelho','#e3262e'],['Amarelo','#f5cc32'],['Azul escuro','#194baf'],
-  ['Verde','#39884b'],['Rosa','#ec3980'],['Laranja','#ff821c'],
-  ['Cinza','#969696'],['Branco','#ffffff'],['Marrom','#805d50'],['Verde água','#7ed5c3']
+  ['Preto','#222222'],['Cinza','#969696'],['Roxo','#a374cf'],
+  ['Azul bic','#194baf'],['Amarelo','#f5cc32'],['Rosa pink','#ec3980'],
+  ['Laranja','#ff821c'],['Vermelho','#e3262e'],['Azul bebê','#acdff3'],
+  ['Branco','#ffffff'],['Verde bandeira','#39884b']
  ];
- const colors=Object.fromEntries(model301Colors.map(([cor,hex])=>[norm(cor),hex]));
+ const colors={marrom:'#805d50','verde agua':'#7ed5c3',...Object.fromEntries(model301Colors.map(([cor,hex])=>[norm(cor),hex]))};
+ const previousColorNames=new Map([['azul escuro','Azul bic'],['rosa','Rosa pink'],['verde','Verde bandeira']]);
  function apply301Colors(data){
-  if(data.model301ResetApplied===true)return data;
-  const registeredColors=new Set();
-  for(const item of data.items){
-   if(!is301(item.modelo))continue;
-   registeredColors.add(norm(item.cor));
-   if(item.saldo>0)event(data,item,'Ajuste de saldo: '+item.saldo+' → 0');
-   item.saldo=0;
+  if(data.model301CatalogUpdated===true)return data;
+  const modelItems=data.items.filter(item=>is301(item.modelo));
+  const registeredColors=new Set(modelItems.map(item=>norm(item.cor)));
+  for(const item of modelItems){
+   if(!data.model301ResetApplied&&item.saldo>0){
+    event(data,item,'Ajuste de saldo: '+item.saldo+' → 0');
+    item.saldo=0;
+   }
+   const newName=previousColorNames.get(norm(item.cor));
+   if(newName&&!registeredColors.has(norm(newName))){
+    item.cor=newName;
+    registeredColors.add(norm(newName));
+   }
   }
+  data.items=data.items.filter(item=>!is301(item.modelo)||item.saldo!==0||!['marrom','verde agua'].includes(norm(item.cor)));
   for(const [cor,colorHex] of model301Colors){
    if(registeredColors.has(norm(cor)))continue;
-   data.items.push({id:'nykon-301-'+norm(cor).replaceAll(' ','-'),modelo:model301,cor,colorHex,saldo:0,minimo:2});
+   let id='nykon-301-'+norm(cor).replaceAll(' ','-');
+   while(data.items.some(item=>item.id===id))id+='-novo';
+   data.items.push({id,modelo:model301,cor,colorHex,saldo:0,minimo:2});
   }
   data.model301ResetApplied=true;
+  data.model301CatalogUpdated=true;
   return data;
  }
  function initial(){
@@ -64,8 +75,21 @@
  const cell=(row,text)=>{const td=document.createElement('td');td.textContent=String(text);row.append(td);return td;};
  const button=(container,label,handler,disabled=false)=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.disabled=disabled||storageError;b.addEventListener('click',handler);container.append(b);};
  async function adjust(id,delta){await write(data=>{const item=data.items.find(x=>x.id===id);if(!item)throw Error('Item não encontrado.');if(!count(item.saldo+delta))throw Error('A quantidade não pode ficar negativa ou ultrapassar 1.000.000.');item.saldo+=delta;event(data,item,(delta>0?'Entrada: +':'Saída: ')+delta+' · saldo '+item.saldo);});}
- function edit(id){const item=state.items.find(x=>x.id===id);if(!item)return;editing={...item};el('stock-model').value=item.modelo;el('stock-color').value=item.cor;el('stock-quantity').value=String(item.saldo);el('stock-minimum').value=String(item.minimo);el('stock-save-item').textContent='Salvar alterações';el('stock-cancel-edit').hidden=false;el('stock-model').focus();}
- function cancel(){editing=null;el('stock-add-form').reset();el('stock-save-item').textContent='Adicionar';el('stock-cancel-edit').hidden=true;}
+ function edit(id){
+  const item=state.items.find(x=>x.id===id);
+  if(!item)return;
+  editing={...item};
+  el('stock-model').value=item.modelo;
+  el('stock-color').value=item.cor;
+  el('stock-color-visual').value=item.colorHex||colors[norm(item.cor)]||'#cccccc';
+  el('stock-quantity').value=String(item.saldo);
+  el('stock-minimum').value=String(item.minimo);
+  el('stock-color-label').textContent='Editar cor';
+  el('stock-save-item').textContent='Salvar alterações';
+  el('stock-cancel-edit').hidden=false;
+  el('stock-color').focus();
+ }
+ function cancel(){editing=null;el('stock-add-form').reset();el('stock-color-label').textContent='Nova cor';el('stock-save-item').textContent='Adicionar';el('stock-cancel-edit').hidden=true;}
  function render(){
   const wrap=el('stock-items');wrap.replaceChildren();const words=norm(el('stock-search').value).split(/\s+/).filter(Boolean);
   const modelItems=selected301?state.items.filter(item=>is301(item.modelo)):state.items;
@@ -75,7 +99,7 @@
    if(new Set(state.items.map(x=>x.modelo)).size>1){const model=document.createElement('small');model.className='stock-model-note';model.textContent=item.modelo;colorCell.append(model);}
    cell(row,item.saldo);
    const badge=document.createElement('span');badge.className='stock-badge'+(item.saldo===0?' empty':item.saldo<=item.minimo?' low':'');badge.textContent=item.saldo===0?'Sem estoque':item.saldo<=item.minimo?'Baixo':'Disponível';cell(row,'').append(badge);
-   const actions=cell(row,'');actions.className='stock-actions';button(actions,'−',()=>adjust(item.id,-1),item.saldo===0);button(actions,'+',()=>adjust(item.id,1),item.saldo===1000000);
+   const actions=cell(row,'');actions.className='stock-actions';button(actions,'−',()=>adjust(item.id,-1),item.saldo===0);button(actions,'+',()=>adjust(item.id,1),item.saldo===1000000);button(actions,'Editar',()=>edit(item.id));
 
    wrap.append(row);
   }
@@ -90,7 +114,7 @@
   const saved=await write(data=>{
    if(!item.modelo||!item.cor||!count(item.saldo)||!count(item.minimo))throw Error('Preencha modelo, cor e quantidades inteiras válidas.');
    if(data.items.some(x=>x.id!==expected?.id&&(norm(x.modelo)===norm(item.modelo)||(is301(x.modelo)&&is301(item.modelo)))&&norm(x.cor)===norm(item.cor)))throw Error('Esse modelo e cor já existem. Use Editar ou os botões + e −.');
-   if(expected){const current=data.items.find(x=>x.id===expected.id);if(!current||['modelo','cor','saldo','minimo'].some(k=>current[k]!==expected[k]))throw Error('Esse item mudou em outra aba. Cancele a edição e abra o cadastro novamente.');Object.assign(current,item);event(data,current,'Cadastro atualizado · quantidade '+expected.saldo+' → '+item.saldo);}
+   if(expected){const current=data.items.find(x=>x.id===expected.id);if(!current||['modelo','cor','colorHex','saldo','minimo'].some(k=>current[k]!==expected[k]))throw Error('Esse item mudou em outra aba. Cancele a edição e abra o cadastro novamente.');Object.assign(current,item);event(data,current,'Cadastro atualizado · quantidade '+expected.saldo+' → '+item.saldo);}
    else{const created={id:crypto.randomUUID(),...item};data.items.push(created);event(data,created,'Cadastro inicial · quantidade '+item.saldo);}
   });if(saved)cancel();
  });

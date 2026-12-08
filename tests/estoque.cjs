@@ -60,12 +60,20 @@ test('Frontend: inline color stock, counters, adjustments, persistence and exist
  try{
   assert.deepEqual(errors,[]);e('tab-carimbo').click();assert.equal(e('setor-carimbo').hidden,false);assert.equal(e('setor-estoque').hidden,false);assert(e('setor-carimbo').contains(e('setor-estoque')));assert.equal(e('abrir-estoque'),null);
   assert(e('carimbo-tabela').compareDocumentPosition(e('setor-estoque'))&w.Node.DOCUMENT_POSITION_FOLLOWING);
-  assert.equal(e('stock-units').textContent,'0');assert.equal(e('stock-colors').textContent,'0');assert.equal(e('stock-items').rows.length,13);
+  assert.equal(e('stock-units').textContent,'0');assert.equal(e('stock-colors').textContent,'0');assert.equal(e('stock-items').rows.length,11);
   const modelButton=e('stock-nykon-301');
   modelButton.click();assert.equal(modelButton.getAttribute('aria-pressed'),'true');
   assert.equal(e('stock-units').textContent,'0');
   const rowFor=color=>Array.from(e('stock-items').rows).find(row=>row.cells[0].textContent===color);
+  assert.deepEqual(Array.from(e('stock-items').rows,row=>row.cells[0].textContent),['Preto','Cinza','Roxo','Azul bic','Amarelo','Rosa pink','Laranja','Vermelho','Azul bebê','Branco','Verde bandeira']);
   const preto=()=>rowFor('Preto');
+  preto().querySelectorAll('button')[2].click();
+  assert.equal(e('stock-color').value,'Preto');
+  e('stock-color').value='Preto fosco';e('stock-color-visual').value='#111111';
+  e('stock-add-form').dispatchEvent(new w.Event('submit',{cancelable:true}));await tick();
+  assert(rowFor('Preto fosco'));assert.equal(rowFor('Preto fosco').cells[1].textContent,'0');
+  assert.equal(JSON.parse(w.localStorage.getItem(key)).items.find(item=>item.cor==='Preto fosco').colorHex,'#111111');
+  e('stock-reset').click();await tick();
   assert.equal(preto().cells[1].textContent,'0');assert(preto().querySelector('button').disabled);
   preto().querySelectorAll('button')[1].click();await tick();assert.equal(e('stock-units').textContent,'1');
   b=makeWindow(w.localStorage.getItem(key));assert.equal(b.window.document.getElementById('stock-units').textContent,'1');
@@ -77,7 +85,7 @@ test('Frontend: inline color stock, counters, adjustments, persistence and exist
   const ce=id=>c.window.document.getElementById(id);
   assert.equal(ce('stock-units').textContent,'6');
   ce('stock-nykon-301').click();assert.equal(ce('stock-units').textContent,'0');
-  assert.equal(ce('stock-items').rows.length,13);
+  assert.equal(ce('stock-items').rows.length,11);
   assert.deepEqual(errors,[]);
 
  }finally{a.window.close();if(b)b.window.close();if(c)c.window.close();}

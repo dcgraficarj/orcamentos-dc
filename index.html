@@ -607,7 +607,7 @@ pre{padding:10px;margin-top:7px;font-size:12px;line-height:1.45}
  <p class="stock-local-note">Salvo automaticamente neste navegador.</p>
  <form id="stock-add-form" class="stock-quick-add">
   <input id="stock-model" type="hidden" value="Nykon 301"><datalist id="stock-model-options"></datalist><input id="stock-minimum" type="hidden" value="2">
-  <div><label for="stock-color">Nova cor</label><input id="stock-color" type="text" required maxlength="60" placeholder="Ex.: Vermelho"></div>
+  <div><label id="stock-color-label" for="stock-color">Nova cor</label><input id="stock-color" type="text" required maxlength="60" placeholder="Ex.: Vermelho"></div>
   <div><label for="stock-color-visual">Cor visual</label><input id="stock-color-visual" type="color" value="#e53935"></div>
   <div><label for="stock-quantity">Quantidade</label><input id="stock-quantity" type="number" min="0" max="1000000" step="1" value="0" required></div>
   <button type="submit" id="stock-save-item">Adicionar</button><button type="button" id="stock-cancel-edit" hidden>Cancelar edição</button>
@@ -2443,4 +2443,4 @@ try{setorSalvo=sessionStorage.getItem(chaveSetorAtivo)}catch{}
 if(setorSalvo==='historico') abrirHistorico();
 else if(setorSalvo==='formal'||abas.some(aba=>aba.dataset.setor===setorSalvo)) abrirSetor(setorSalvo);
 </script>
-<script src="assets/estoque.js?v=7"></script></body></html>
+<script src="assets/estoque.js?v=8"></script></body></html>
