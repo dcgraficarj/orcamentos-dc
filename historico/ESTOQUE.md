@@ -1,16 +1,14 @@
-# Estoque de carimbo no site
+# Estoque compartilhado de carimbos
 
-Abra o botão **ESTOQUE DE CARIMBO** na barra principal.
+O painel usa a mesma planilha privada e as mesmas credenciais do Histórico de orçamentos. Saldo, entradas, saídas, edição e exclusão passam pela base compartilhada. A tela atualiza ao abrir a aba Carimbo, voltar à página ou a cada 15 segundos enquanto a aba Carimbo estiver aberta na guia visível. O botão **Atualizar saldo** também consulta a base.
 
-- Cadastre modelo, cor e a quantidade contada.
-- Use **+** e **−** para entrada ou saída de uma unidade.
-- Use **Editar** para alterar a quantidade de uma vez ou corrigir o cadastro.
-- Defina o saldo mínimo para destacar estoque baixo.
-- Cadastros zerados podem ser removidos; o histórico da alteração é mantido.
-- Use **Baixar backup** para guardar uma cópia e **Restaurar backup** para recuperá-la.
+## Ativação
 
-Os dados são salvos automaticamente no navegador e no computador em uso. Atualizar o site pelo GitHub não altera esses dados. Limpar os dados do navegador pode removê-los: mantenha um backup. Não há sincronização entre computadores nesta versão simples.
+1. No projeto do Apps Script da loja, substitua o conteúdo de `Code.gs` pelo script atualizado. A aba **Histórico** oferece o botão para copiar o código. Se o Histórico já funciona, abra **Implantar → Gerenciar implantações**, edite o app da Web existente, selecione **Nova versão** e implante. A URL, a chave e a planilha existentes são reaproveitadas. Para uma primeira implantação, siga [Histórico compartilhado](README.md).
+2. Em cada computador, abra **Carimbo → Estoque de carimbos → Conectar estoque compartilhado**. Informe a mesma URL e a mesma chave privada no Histórico e clique **Conectar**.
+3. No computador que contém os saldos locais corretos, selecione o atendente e clique **Iniciar com o estoque deste computador**. Essa ação só funciona enquanto a base compartilhada estiver vazia. Os demais computadores passam a consultar esse saldo. Os saldos locais de computadores diferentes não são somados.
+4. Confira uma entrada de teste em um computador e o mesmo saldo no outro. Depois, dê baixa na entrada de teste.
 
-O painel funciona diretamente no site, sem configurar o serviço Google. Os orçamentos e o histórico formalizado continuam com suas configurações existentes.
+Em sessão sem conexão com a base configurada, o site bloqueia novos lançamentos compartilhados e indica que o saldo está indisponível ou pode estar desatualizado. A chave é mantida na sessão do navegador. O histórico local anterior fica no computador de origem; a inicialização importa as cores e os saldos, e os novos movimentos ficam registrados na planilha compartilhada.
 
-Para executar os testes: `npm install` e `npm test`, com Node 24 ou superior.
+Teste automatizado: `npm install` e `npm test` com Node 24 ou superior.

@@ -1,9 +1,9 @@
-/* Controle simples de estoque, salvo no navegador deste computador. */
+/* Controle de estoque local e compartilhado. */
 (() => {
  'use strict';
  const el=id=>document.getElementById(id),key='dc_carimbo_estoque_local_v1';
  const model301='Nykon 301';
- let selected301=false;
+ let selected301=false,shared=false,initialized=false,remoteBusy=false,remoteReady=false;
  let state={version:1,items:[],events:[]},editing=null,storageError=false;
  const norm=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
  const is301=model=>['carimbo','301','nykon 301','carimbo nº 301'].includes(norm(model));
@@ -72,12 +72,74 @@
   if(navigator.locks?.request)return navigator.locks.request('dc-carimbo-estoque-local',operation);
   return operation();
  }
+ function updateControls(){
+  el('stock-reset').hidden=shared;
+  el('stock-local-tools').hidden=shared;
+  el('stock-refresh').hidden=!shared;
+  el('stock-refresh').disabled=remoteBusy;
+  el('stock-seed').hidden=!shared||!remoteReady||initialized;
+  el('stock-seed').disabled=remoteBusy;
+  el('stock-operator-wrap').hidden=!shared;
+  el('stock-connect').hidden=shared&&histLigado();
+  el('stock-save-item').disabled=storageError||(shared&&(!remoteReady||remoteBusy||!initialized));
+ }
+ async function pullShared(){
+  const result=await histApi('stock_list');
+  if(!Array.isArray(result?.items)||!Array.isArray(result.events)||typeof result.initialized!=='boolean'){
+   throw Error('Atualize a implantação do Apps Script com o código do estoque.');
+  }
+  initialized=result.initialized;
+  state={items:result.items,events:result.events.map(entry=>({
+   data:entry.data,item:[entry.modelo,entry.cor].filter(Boolean).join(' / ')||'Estoque compartilhado',
+   text:entry.type+(entry.delta?' · '+(entry.delta>0?'+':'')+entry.delta:'')+' · '+entry.actor
+  }))};
+  remoteReady=true;
+  el('stock-sync-status').textContent=initialized?'Estoque compartilhado · saldo sincronizado.':'Estoque compartilhado pronto para iniciar.';
+ }
+ function connectionError(error){
+  remoteReady=false;
+  el('stock-sync-status').textContent='Estoque compartilhado indisponível. O saldo exibido pode estar desatualizado.';
+  msg(error.message,true);
+ }
+ async function refreshShared(){
+  if(!shared||remoteBusy)return;
+  if(!histLigado()){
+   remoteReady=false;
+   el('stock-sync-status').textContent='Conecte o Histórico para consultar o estoque compartilhado.';
+   render();
+   return;
+  }
+  remoteBusy=true;
+  updateControls();
+  try{await pullShared();}catch(error){connectionError(error);}
+  finally{remoteBusy=false;render();}
+ }
+ async function writeShared(action,payload){
+  if(!remoteReady||remoteBusy||(!initialized&&action!=='stock_seed'))return false;
+  const actor=el('stock-operator').value;
+  if(!actor){msg('Selecione o atendente para registrar a alteração.',true);el('stock-operator').focus();return false;}
+  const args={id:crypto.randomUUID(),payload:{...payload,actor}};
+  remoteBusy=true;
+  render();
+  let saved=false;
+  try{
+   try{await histApi(action,args);}
+   catch(error){if(error.rejected)throw error;await histApi(action,args);}
+   saved=true;
+   msg('Estoque compartilhado salvo.');
+  }catch(error){msg('Não foi possível confirmar a gravação: '+error.message,true);}
+  try{await pullShared();}catch(error){connectionError(error);}
+  finally{remoteBusy=false;render();}
+  return saved;
+ }
  const cell=(row,text)=>{const td=document.createElement('td');td.textContent=String(text);row.append(td);return td;};
- const button=(container,label,handler,disabled=false)=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.disabled=disabled||storageError;b.addEventListener('click',handler);container.append(b);return b;};
- async function adjust(id,delta){await write(data=>{const item=data.items.find(x=>x.id===id);if(!item)throw Error('Item não encontrado.');if(!count(item.saldo+delta))throw Error('A quantidade não pode ficar negativa ou ultrapassar 1.000.000.');item.saldo+=delta;event(data,item,(delta>0?'Entrada: +':'Saída: ')+delta+' · saldo '+item.saldo);});}
+ const button=(container,label,handler,disabled=false)=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.disabled=disabled||storageError||(shared&&(!remoteReady||remoteBusy||!initialized));b.addEventListener('click',handler);container.append(b);return b;};
+ async function adjust(id,delta){
+  if(shared){await writeShared('stock_move',{itemId:id,quantity:1,type:delta>0?'entrada':'saida'});return;}
+  await write(data=>{const item=data.items.find(x=>x.id===id);if(!item)throw Error('Item não encontrado.');if(!count(item.saldo+delta))throw Error('A quantidade não pode ficar negativa ou ultrapassar 1.000.000.');item.saldo+=delta;event(data,item,(delta>0?'Entrada: +':'Saída: ')+delta+' · saldo '+item.saldo);});}
  async function removeColor(item){
   if(!confirm('Excluir a cor '+item.cor+' de '+item.modelo+'? Saldo atual: '+item.saldo+' un.'))return;
-  const removed=await write(data=>{
+  const removed=shared?await writeShared('stock_delete',{itemId:item.id,revision:item.revision}):await write(data=>{
    const index=data.items.findIndex(current=>current.id===item.id);
    const current=data.items[index];
    if(!current||['modelo','cor','colorHex','saldo','minimo'].some(key=>current[key]!==item[key])){
@@ -128,10 +190,15 @@
   el('stock-units').textContent=String(modelItems.reduce((sum,item)=>sum+item.saldo,0));el('stock-colors').textContent=String(new Set(modelItems.filter(item=>item.saldo>0).map(item=>norm(item.cor))).size);el('stock-low').textContent=String(modelItems.filter(item=>item.saldo<=item.minimo).length);const history=el('stock-events');history.replaceChildren();
   for(const entry of state.events.slice(0,100)){const row=document.createElement('tr');const date=new Date(entry.data);cell(row,Number.isNaN(date.getTime())?entry.data:date.toLocaleString('pt-BR'));cell(row,entry.item);cell(row,entry.text);history.append(row);}
   if(!state.events.length){const row=document.createElement('tr');cell(row,'Nenhuma alteração registrada.').colSpan=3;history.append(row);}
-  el('stock-save-item').disabled=storageError;
+  updateControls();
  }
  el('stock-add-form').addEventListener('submit',async e=>{
   e.preventDefault();const item={colorHex:el('stock-color-visual').value,modelo:el('stock-model').value.trim(),cor:el('stock-color').value.trim(),saldo:Number(el('stock-quantity').value),minimo:Number(el('stock-minimum').value)},expected=editing?{...editing}:null;
+  if(shared){
+   const saved=expected?await writeShared('stock_edit',{...item,itemId:expected.id,revision:expected.revision}):await writeShared('stock_create',{...item,initial:item.saldo});
+   if(saved)cancel();
+   return;
+  }
   const saved=await write(data=>{
    if(!item.modelo||!item.cor||!count(item.saldo)||!count(item.minimo))throw Error('Preencha modelo, cor e quantidades inteiras válidas.');
    if(data.items.some(x=>x.id!==expected?.id&&(norm(x.modelo)===norm(item.modelo)||(is301(x.modelo)&&is301(item.modelo)))&&norm(x.cor)===norm(item.cor)))throw Error('Esse modelo e cor já existem. Use Editar ou os botões + e −.');
@@ -152,7 +219,33 @@
    const operation=()=>{localStorage.setItem(key,JSON.stringify(data));state=data;storageError=false;cancel();render();msg('Backup restaurado.');};if(navigator.locks?.request)await navigator.locks.request('dc-carimbo-estoque-local',operation);else operation();
   }catch(error){msg('Não foi possível restaurar: '+error.message,true);}finally{e.target.value='';}
  });
- window.addEventListener('storage',e=>{if(e.key!==key)return;try{state=read();storageError=false;render();}catch(error){storageError=true;render();msg(error.message,true);}});
+ window.addEventListener('storage',e=>{if(e.key!==key||shared)return;try{state=read();storageError=false;render();}catch(error){storageError=true;render();msg(error.message,true);}});
  if(typeof carimboTabelas!=='undefined')carimboTabelas.automatico.forEach(([modelo])=>el('stock-model-options').append(new Option(modelo,modelo)));
- try{state=read();}catch(error){storageError=true;msg('Não foi possível ler o estoque salvo. Restaure um backup para recuperar os dados.',true);}render();
+ const operator=el('stock-operator');
+ operator.replaceChildren(...Array.from(el('formal-atendente').options,option=>option.cloneNode(true)));
+ try{operator.value=sessionStorage.getItem('dc_stock_operator')||'';}catch{}
+ operator.addEventListener('change',()=>{try{sessionStorage.setItem('dc_stock_operator',operator.value);}catch{}});
+ el('stock-connect').addEventListener('click',()=>{el('abrir-historico').click();el('hist-config').open=true;});
+ el('stock-refresh').addEventListener('click',refreshShared);
+ el('stock-seed').addEventListener('click',async()=>{
+  let items;
+  try{items=read().items.map(({modelo,cor,colorHex,saldo,minimo})=>({modelo,cor,colorHex,saldo,minimo}));}
+  catch(error){msg(error.message,true);return;}
+  if(!confirm('Usar as '+items.length+' cores e os saldos deste computador para iniciar a base compartilhada de toda a equipe?'))return;
+  await writeShared('stock_seed',{items});
+ });
+ function initializeConnection(){
+  try{
+   shared=shared||!!localStorage.getItem('dc_hist_url');
+   if(!shared)state=read();
+   else if(!remoteReady)state={items:[],events:[]};
+  }catch(error){storageError=true;msg('Não foi possível ler as configurações de estoque.',true);}
+  render();
+  if(shared)refreshShared();
+ }
+ window.addEventListener('dc-stock-connection',initializeConnection);
+ el('tab-carimbo').addEventListener('click',refreshShared);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshShared();});
+ setInterval(()=>{if(shared&&!document.hidden&&!el('setor-carimbo').hidden)refreshShared();},15000);
+ initializeConnection();
 })();

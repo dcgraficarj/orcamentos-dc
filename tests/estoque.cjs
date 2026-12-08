@@ -102,3 +102,46 @@ test('Frontend: inline color stock, counters, adjustments, persistence and exist
 
  }finally{a.window.close();if(b)b.window.close();if(c)c.window.close();if(reloaded)reloaded.window.close();}
 });
+
+test('Two computers share initialization, balances, color edits and deletions',async()=>{
+ const {JSDOM}=require(process.env.JSDOM_PATH||'jsdom');
+ const {call}=service();
+ const url='https://script.google.com/macros/s/test/exec';
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const js=fs.readFileSync(path.join(root,'assets/estoque.js'),'utf8');
+ const open=()=>{
+  const dom=new JSDOM(html,{url:'https://dcgraficarj.github.io/orcamentos-dc/',runScripts:'dangerously',beforeParse(w){
+   w.scrollTo=()=>{};w.confirm=()=>true;
+   w.localStorage.setItem('dc_hist_url',url);w.sessionStorage.setItem('dc_hist_key','test-key-'.repeat(5));
+   w.fetch=async(received,request)=>{assert.equal(received,url);return {json:async()=>call(JSON.parse(request.body))};};
+  }});
+  const w=dom.window;
+  w.eval(js);
+  const el=id=>w.document.getElementById(id);
+  el('stock-operator').value='Samantha Nascimento';
+  return {w,el,rows:()=>Array.from(el('stock-items').rows)};
+ };
+ const tick=()=>new Promise(resolve=>setTimeout(resolve,25));
+ const a=open(),b=open();
+ try{
+  await tick();
+  assert.equal(a.el('stock-seed').hidden,false);
+  a.el('stock-seed').click();await tick();
+  b.el('stock-refresh').click();await tick();
+  assert.equal(b.rows().length,11);
+  a.rows()[0].querySelectorAll('button')[1].click();await tick();
+  b.el('stock-refresh').click();await tick();
+  assert.equal(b.el('stock-units').textContent,'1');
+  b.rows()[0].querySelector('button[aria-label="Editar cor Preto"]').click();
+  b.el('stock-color').value='Preto fosco';b.el('stock-color-visual').value='#121212';
+  b.el('stock-add-form').dispatchEvent(new b.w.Event('submit',{cancelable:true}));await tick();
+  a.el('stock-refresh').click();await tick();
+  assert(a.rows().some(row=>row.cells[0].textContent==='Preto fosco'));
+  assert.equal(call({action:'stock_list'}).result.items.find(item=>item.cor==='Preto fosco').colorHex,'#121212');
+  a.rows()[0].querySelector('button[aria-label="Excluir cor Preto fosco"]').click();await tick();
+  b.el('stock-refresh').click();await tick();
+  assert.equal(b.rows().length,10);assert.equal(b.el('stock-units').textContent,'0');
+  assert.equal(b.el('stock-seed').hidden,true);
+  assert.equal(b.w.localStorage.getItem('dc_carimbo_estoque_local_v1'),null);
+ }finally{a.w.close();b.w.close();}
+});
