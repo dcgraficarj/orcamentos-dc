@@ -21,9 +21,16 @@ function doPost(e){
   const req=JSON.parse(e.postData.contents),props=PropertiesService.getScriptProperties();
   const key=props.getProperty('CHAVE');
   if(!key||req.key!==key)throw Error('Chave de acesso inválida.');
+  const stockAction=typeof req.action==='string'&&req.action.startsWith('stock_');
+  if(stockAction&&req.action!=='stock_list'){
+   const password=props.getProperty('ESTOQUE_SENHA');
+   if(!password||password.length<12)throw estoqueErro('A senha de edição do estoque ainda não foi configurada.');
+   if(typeof req.stockPassword!=='string'||req.stockPassword!==password)throw estoqueErro('Senha de edição incorreta.');
+   if(req.action==='stock_unlock')return historicoResposta({ok:true,result:{unlocked:true}});
+  }
   lock=LockService.getScriptLock();lock.waitLock(30000);
   const ss=SpreadsheetApp.openById(props.getProperty('PLANILHA_ID'));
-  if(String(req.action||'').startsWith('stock_'))return historicoResposta({ok:true,result:estoqueDispatch(ss,req)});
+  if(stockAction)return historicoResposta({ok:true,result:estoqueDispatch(ss,req)});
   const sh=ss.getSheetByName('Orcamentos');
   const rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,9).getValues():[];
   const idx=rows.findIndex(r=>r[0]===req.id);
@@ -104,20 +111,20 @@ function estoqueRespostaEstado(state, req) {
  const reversos={};state.eventos.forEach(function(e){if(e.reverses)reversos[e.reverses]=true;});
  const eventos=state.eventos.filter(function(e){return (!itemId||e.itemId===itemId)&&(!de||e.data.slice(0,10)>=de)&&(!ate||e.data.slice(0,10)<=ate);}).reverse();
  const offset=Math.max(0,Math.floor(Number(req.offset)||0));
- return {version:1,items:Object.keys(state.itens).map(function(id){return state.itens[id];}),events:eventos.slice(offset,offset+100).map(function(e){return Object.assign({},e,{reversed:!!reversos[e.id]});}),initialized:state.eventos.length>0,total:eventos.length,offset:offset,updatedAt:Utilities.formatDate(new Date(),'America/Sao_Paulo',"yyyy-MM-dd'T'HH:mm:ss")};
+ return {version:1,items:Object.keys(state.itens).map(function(id){return state.itens[id];}),events:eventos.slice(offset,offset+100).map(function(e){return Object.assign({},e,{reversed:!!reversos[e.id]});}),passwordRequired:true,initialized:state.eventos.length>0,total:eventos.length,offset:offset,updatedAt:Utilities.formatDate(new Date(),'America/Sao_Paulo',"yyyy-MM-dd'T'HH:mm:ss")};
 }
 function estoqueDispatch(ss,req) {
  const actions=['stock_list','stock_create','stock_edit','stock_move','stock_reverse','stock_seed','stock_delete'];
  if(actions.indexOf(req.action)<0)throw estoqueErro('Ação de estoque inválida.');
  let sh=ss.getSheetByName('EstoqueCarimbosEventos');
- if(!sh){sh=ss.insertSheet('EstoqueCarimbosEventos');sh.appendRow(['ID','Data','Atendente','Evento (JSON)']);sh.setFrozenRows(1);sh.getRange(1,1,1,4).setBackground('#f97316').setFontColor('#ffffff').setFontWeight('bold');sh.setColumnWidth(3,200);sh.setColumnWidth(4,500);}
+ if(!sh){sh=ss.insertSheet('EstoqueCarimbosEventos');sh.appendRow(['ID','Data','Origem','Evento (JSON)']);sh.setFrozenRows(1);sh.getRange(1,1,1,4).setBackground('#f97316').setFontColor('#ffffff').setFontWeight('bold');sh.setColumnWidth(3,200);sh.setColumnWidth(4,500);}
  const state=estoqueLer(sh);
  if(req.action==='stock_list')return estoqueRespostaEstado(state,req);
  const id=estoqueTexto(req.id,80,true);if(!/^[a-zA-Z0-9-]{10,80}$/.test(id))throw estoqueErro('Identificador inválido.');
  const p=req.payload||{},signature=JSON.stringify({action:req.action,payload:p});
  const anterior=state.eventos.find(function(e){return e.id===id;});
  if(anterior){if(anterior.signature!==signature)throw estoqueErro('Esse identificador já foi usado para outro lançamento.');return {id:id,duplicate:true};}
- const actor=estoqueTexto(p.actor,100,true),data=Utilities.formatDate(new Date(),'America/Sao_Paulo',"yyyy-MM-dd'T'HH:mm:ss");
+ const actor='Edição por senha',data=Utilities.formatDate(new Date(),'America/Sao_Paulo',"yyyy-MM-dd'T'HH:mm:ss");
  const e={id:id,data:data,actor:actor,delta:0,signature:signature};
  function cadastro(item){
   const colorHex=estoqueTexto(item.colorHex,7,false);

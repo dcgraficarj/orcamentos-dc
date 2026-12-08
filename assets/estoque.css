@@ -12,3 +12,6 @@
 
 .stock-model-picker{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
 .stock-model-picker button[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:2px}
+
+.stock-quick-add[hidden],#stock-lock[hidden]{display:none!important}
+#stock-unlock-form{grid-template-columns:minmax(140px,280px) auto;justify-content:start}
