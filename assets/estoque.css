@@ -12,6 +12,3 @@
 
 .stock-model-picker{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
 .stock-model-picker button[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:2px}
-#stock-nykon-301-photo{margin:0 0 12px}
-#stock-nykon-301-photo img{display:block;width:100%;height:auto;border-radius:8px}
-#stock-nykon-301-photo figcaption{font-size:.82rem;margin-top:4px}

@@ -68,7 +68,6 @@
  el('stock-nykon-301').addEventListener('click',event=>{
   selected301=!selected301;
   event.currentTarget.setAttribute('aria-pressed',String(selected301));
-  el('stock-nykon-301-photo').hidden=!selected301;
   el('stock-search').value='';
   render();
  });
