@@ -67,7 +67,10 @@ test('Frontend: inline color stock, counters, adjustments, persistence and exist
   const rowFor=color=>Array.from(e('stock-items').rows).find(row=>row.cells[0].textContent===color);
   assert.deepEqual(Array.from(e('stock-items').rows,row=>row.cells[0].textContent),['Preto','Cinza','Roxo','Azul bic','Amarelo','Rosa pink','Laranja','Vermelho','Azul bebê','Branco','Verde bandeira']);
   const preto=()=>rowFor('Preto');
-  preto().querySelectorAll('button')[2].click();
+  const editButton=preto().querySelector('button[aria-label="Editar cor Preto"]');
+  assert(editButton.querySelector('svg'));
+  assert.equal(editButton.textContent,'');
+  editButton.click();
   assert.equal(e('stock-color').value,'Preto');
   e('stock-color').value='Preto fosco';e('stock-color-visual').value='#111111';
   e('stock-add-form').dispatchEvent(new w.Event('submit',{cancelable:true}));await tick();
