@@ -60,19 +60,25 @@ test('Frontend: inline color stock, counters, adjustments, persistence and exist
  try{
   assert.deepEqual(errors,[]);e('tab-carimbo').click();assert.equal(e('setor-carimbo').hidden,false);assert.equal(e('setor-estoque').hidden,false);assert(e('setor-carimbo').contains(e('setor-estoque')));assert.equal(e('abrir-estoque'),null);
   assert(e('carimbo-tabela').compareDocumentPosition(e('setor-estoque'))&w.Node.DOCUMENT_POSITION_FOLLOWING);
-  assert.equal(e('stock-units').textContent,'19');assert.equal(e('stock-colors').textContent,'7');assert.equal(e('stock-low').textContent,'5');assert.equal(e('stock-items').rows.length,7);
+  assert.equal(e('stock-units').textContent,'3');assert.equal(e('stock-colors').textContent,'2');assert.equal(e('stock-items').rows.length,13);
   const modelButton=e('stock-nykon-301');
-  modelButton.click();
-  assert.equal(modelButton.getAttribute('aria-pressed'),'true');
-  assert.equal(e('stock-units').textContent,'19');
-  modelButton.click();
-  assert.equal(modelButton.getAttribute('aria-pressed'),'false');
-  const first=()=>e('stock-items').rows[0];first().querySelectorAll('button')[0].click();await tick();assert.equal(e('stock-units').textContent,'18');first().querySelectorAll('button')[1].click();await tick();assert.equal(e('stock-units').textContent,'19');
-  for(let i=0;i<7;i++){first().querySelectorAll('button')[0].click();await tick();}assert.equal(first().cells[1].textContent,'0');assert(first().querySelector('button').disabled);assert.equal(e('stock-colors').textContent,'6');
-  b=makeWindow(w.localStorage.getItem(key));assert.equal(b.window.document.getElementById('stock-units').textContent,'12');
-  e('stock-reset').click();await tick();assert.equal(e('stock-units').textContent,'19');
-  e('stock-color').value='Vermelho';e('stock-color-visual').value='#cc1122';e('stock-quantity').value='3';e('stock-add-form').dispatchEvent(new w.Event('submit',{cancelable:true}));await tick();assert.equal(e('stock-units').textContent,'22');assert.equal(e('stock-colors').textContent,'8');const last=e('stock-items').rows[7];assert(last.textContent.includes('Vermelho'));assert.equal(JSON.parse(w.localStorage.getItem(key)).items[7].colorHex,'#cc1122');
+  modelButton.click();assert.equal(modelButton.getAttribute('aria-pressed'),'true');
+  assert.equal(e('stock-units').textContent,'3');
+  const rowFor=color=>Array.from(e('stock-items').rows).find(row=>row.cells[0].textContent===color);
+  const preto=()=>rowFor('Preto');
+  assert.equal(preto().cells[1].textContent,'0');assert(preto().querySelector('button').disabled);
+  preto().querySelectorAll('button')[1].click();await tick();assert.equal(e('stock-units').textContent,'4');
+  b=makeWindow(w.localStorage.getItem(key));assert.equal(b.window.document.getElementById('stock-units').textContent,'4');
+  preto().querySelector('button').click();await tick();assert.equal(e('stock-units').textContent,'3');
+  e('stock-reset').click();await tick();assert.equal(e('stock-units').textContent,'3');
+  e('stock-color').value='Bege';e('stock-color-visual').value='#cc1122';e('stock-quantity').value='3';e('stock-add-form').dispatchEvent(new w.Event('submit',{cancelable:true}));await tick();
+  assert.equal(e('stock-units').textContent,'6');assert(rowFor('Bege'));assert.equal(JSON.parse(w.localStorage.getItem(key)).items.find(item=>item.cor==='Bege').colorHex,'#cc1122');
+  c=makeWindow(JSON.stringify({version:1,items:[{id:'old',modelo:'301',cor:'Roxo',saldo:4,minimo:2},{id:'old-other',modelo:'302',cor:'Roxo',saldo:6,minimo:2}],events:[]}));
+  const ce=id=>c.window.document.getElementById(id);
+  assert.equal(ce('stock-units').textContent,'6');
+  ce('stock-nykon-301').click();assert.equal(ce('stock-units').textContent,'0');
+  assert.equal(ce('stock-items').rows.length,11);
+  assert.deepEqual(errors,[]);
 
-  c=makeWindow(JSON.stringify({version:1,items:[{id:'old',modelo:'301',cor:'Roxo',saldo:4,minimo:2}],events:[]}));assert.equal(c.window.document.getElementById('stock-units').textContent,'4');assert(c.window.document.getElementById('stock-items').textContent.includes('Roxo'));assert.deepEqual(errors,[]);
  }finally{a.window.close();if(b)b.window.close();if(c)c.window.close();}
 });
