@@ -61,6 +61,15 @@ test('Frontend: inline color stock, counters, adjustments, persistence and exist
   assert.deepEqual(errors,[]);e('tab-carimbo').click();assert.equal(e('setor-carimbo').hidden,false);assert.equal(e('setor-estoque').hidden,false);assert(e('setor-carimbo').contains(e('setor-estoque')));assert.equal(e('abrir-estoque'),null);
   assert(e('carimbo-tabela').compareDocumentPosition(e('setor-estoque'))&w.Node.DOCUMENT_POSITION_FOLLOWING);
   assert.equal(e('stock-units').textContent,'19');assert.equal(e('stock-colors').textContent,'7');assert.equal(e('stock-low').textContent,'5');assert.equal(e('stock-items').rows.length,7);
+  const modelButton=e('stock-nykon-301'),photo=e('stock-nykon-301-photo');
+  assert(photo.hidden);
+  modelButton.click();
+  assert.equal(modelButton.getAttribute('aria-pressed'),'true');
+  assert.equal(photo.hidden,false);
+  assert(fs.existsSync(path.join(root,photo.querySelector('img').getAttribute('src'))));
+  assert.equal(e('stock-units').textContent,'19');
+  modelButton.click();
+  assert(photo.hidden);
   const first=()=>e('stock-items').rows[0];first().querySelectorAll('button')[0].click();await tick();assert.equal(e('stock-units').textContent,'18');first().querySelectorAll('button')[1].click();await tick();assert.equal(e('stock-units').textContent,'19');
   for(let i=0;i<7;i++){first().querySelectorAll('button')[0].click();await tick();}assert.equal(first().cells[1].textContent,'0');assert(first().querySelector('button').disabled);assert.equal(e('stock-colors').textContent,'6');
   b=makeWindow(w.localStorage.getItem(key));assert.equal(b.window.document.getElementById('stock-units').textContent,'12');
