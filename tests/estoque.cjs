@@ -65,6 +65,8 @@ test('Frontend: inline color stock, counters, adjustments, persistence and exist
   for(let i=0;i<7;i++){first().querySelectorAll('button')[0].click();await tick();}assert.equal(first().cells[1].textContent,'0');assert(first().querySelector('button').disabled);assert.equal(e('stock-colors').textContent,'6');
   b=makeWindow(w.localStorage.getItem(key));assert.equal(b.window.document.getElementById('stock-units').textContent,'12');
   e('stock-reset').click();await tick();assert.equal(e('stock-units').textContent,'19');
+  e('stock-color').value='Vermelho';e('stock-color-visual').value='#cc1122';e('stock-quantity').value='3';e('stock-add-form').dispatchEvent(new w.Event('submit',{cancelable:true}));await tick();assert.equal(e('stock-units').textContent,'22');assert.equal(e('stock-colors').textContent,'8');const last=e('stock-items').rows[7];assert(last.textContent.includes('Vermelho'));assert.equal(JSON.parse(w.localStorage.getItem(key)).items[7].colorHex,'#cc1122');
+
   c=makeWindow(JSON.stringify({version:1,items:[{id:'old',modelo:'301',cor:'Roxo',saldo:4,minimo:2}],events:[]}));assert.equal(c.window.document.getElementById('stock-units').textContent,'4');assert(c.window.document.getElementById('stock-items').textContent.includes('Roxo'));assert.deepEqual(errors,[]);
  }finally{a.window.close();if(b)b.window.close();if(c)c.window.close();}
 });

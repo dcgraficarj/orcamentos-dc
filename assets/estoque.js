@@ -11,6 +11,7 @@
   const ids=new Set(),names=new Set();
   for(const item of data.items){
    if(!item||typeof item.id!=='string'||!item.id||ids.has(item.id)||typeof item.modelo!=='string'||!item.modelo.trim()||item.modelo.length>100||typeof item.cor!=='string'||!item.cor.trim()||item.cor.length>60||!count(item.saldo)||!count(item.minimo))throw Error('Há um cadastro inválido no estoque.');
+   if(item.colorHex!==undefined&&!/^#[0-9a-f]{6}$/i.test(item.colorHex))throw Error('Cor visual inválida.');
    const name=norm(item.modelo)+'|'+norm(item.cor);if(names.has(name))throw Error('Há um modelo e cor repetidos no backup.');ids.add(item.id);names.add(name);
   }
   for(const event of data.events)if(!event||typeof event.data!=='string'||typeof event.item!=='string'||typeof event.text!=='string')throw Error('Há um registro inválido no histórico.');
@@ -32,12 +33,12 @@
  const button=(container,label,handler,disabled=false)=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.disabled=disabled||storageError;b.addEventListener('click',handler);container.append(b);};
  async function adjust(id,delta){await write(data=>{const item=data.items.find(x=>x.id===id);if(!item)throw Error('Item não encontrado.');if(!count(item.saldo+delta))throw Error('A quantidade não pode ficar negativa ou ultrapassar 1.000.000.');item.saldo+=delta;event(data,item,(delta>0?'Entrada: +':'Saída: ')+delta+' · saldo '+item.saldo);});}
  function edit(id){const item=state.items.find(x=>x.id===id);if(!item)return;editing={...item};el('stock-model').value=item.modelo;el('stock-color').value=item.cor;el('stock-quantity').value=String(item.saldo);el('stock-minimum').value=String(item.minimo);el('stock-save-item').textContent='Salvar alterações';el('stock-cancel-edit').hidden=false;el('stock-model').focus();}
- function cancel(){editing=null;el('stock-add-form').reset();el('stock-save-item').textContent='Adicionar carimbo';el('stock-cancel-edit').hidden=true;}
+ function cancel(){editing=null;el('stock-add-form').reset();el('stock-save-item').textContent='Adicionar';el('stock-cancel-edit').hidden=true;}
  function render(){
   const wrap=el('stock-items');wrap.replaceChildren();const words=norm(el('stock-search').value).split(/\s+/).filter(Boolean);
   const items=state.items.filter(item=>words.every(word=>norm(item.modelo+' '+item.cor).includes(word)));
   for(const item of items){
-   const row=document.createElement('tr'),colorCell=cell(row,''),swatch=document.createElement('span');swatch.className='stock-swatch';swatch.style.backgroundColor=colors[norm(item.cor)]||'#cccccc';colorCell.append(swatch,document.createTextNode(item.cor));
+   const row=document.createElement('tr'),colorCell=cell(row,''),swatch=document.createElement('span');swatch.className='stock-swatch';swatch.style.backgroundColor=item.colorHex||colors[norm(item.cor)]||'#cccccc';colorCell.append(swatch,document.createTextNode(item.cor));
    if(new Set(state.items.map(x=>x.modelo)).size>1){const model=document.createElement('small');model.className='stock-model-note';model.textContent=item.modelo;colorCell.append(model);}
    cell(row,item.saldo);
    const badge=document.createElement('span');badge.className='stock-badge'+(item.saldo===0?' empty':item.saldo<=item.minimo?' low':'');badge.textContent=item.saldo===0?'Sem estoque':item.saldo<=item.minimo?'Baixo':'Disponível';cell(row,'').append(badge);
@@ -52,7 +53,7 @@
   el('stock-save-item').disabled=storageError;
  }
  el('stock-add-form').addEventListener('submit',async e=>{
-  e.preventDefault();const item={modelo:el('stock-model').value.trim(),cor:el('stock-color').value.trim(),saldo:Number(el('stock-quantity').value),minimo:Number(el('stock-minimum').value)},expected=editing?{...editing}:null;
+  e.preventDefault();const item={colorHex:el('stock-color-visual').value,modelo:el('stock-model').value.trim(),cor:el('stock-color').value.trim(),saldo:Number(el('stock-quantity').value),minimo:Number(el('stock-minimum').value)},expected=editing?{...editing}:null;
   const saved=await write(data=>{
    if(!item.modelo||!item.cor||!count(item.saldo)||!count(item.minimo))throw Error('Preencha modelo, cor e quantidades inteiras válidas.');
    if(data.items.some(x=>x.id!==expected?.id&&norm(x.modelo)===norm(item.modelo)&&norm(x.cor)===norm(item.cor)))throw Error('Esse modelo e cor já existem. Use Editar ou os botões + e −.');
