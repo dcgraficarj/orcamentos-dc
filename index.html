@@ -1899,7 +1899,7 @@ setoresArte.forEach(setor=>{
 // CARIMBO: tabela de valores cadastrados por categoria.
 const carimboTabelas={
  automatico:[['Carimbo nº 301',30],['Carimbo nº 302',40],['Carimbo nº 303',45],['Carimbo nº 304',55],['Carimbo nº 305',70],['CNPJ (355)',80],['Assinatura',56],['Handy Stamp (bolso)',60],['Datador',60]],
- madeira:[...Array.from({length:12},(_,i)=>[`${i+1} ${i===0?'linha':'linhas'} - 7 cm × ${((i+1)*0.05).toFixed(2).replace('.',',')} cm`,[12.50,14.50,16,18.50,20,22,24,28.50,30,35,40,45][i]]),['CNPJ madeira',35]],
+ madeira:[...Array.from({length:12},(_,i)=>[`${i+1} ${i===0?'linha':'linhas'} - 7 cm × ${((i+1)*0.5).toFixed(1).replace('.',',')} cm`,[12.50,14.50,16,18.50,20,22,24,28.50,30,35,40,45][i]]),['CNPJ madeira',35]],
  'madeira-logo':[['3×3 cm',20],['4×4 cm',25],['5×5 cm',28],['6×6 cm',33],['7×7 cm',38],['7×11 cm (com cabo)',40,'Valor promocional', 'até 2 dias úteis']],
  acessorios:[['Nº 10, Nº 20 e Handy Stamp',20],['Nº 30, Nº 40',25],['CNPJ',25]]
 };
@@ -1909,7 +1909,7 @@ function carimboAtualizarModelos(){
  const cat=carimboCategoria();
  $('carimbo-foto-automatico').hidden=cat!=='automatico';
  $('carimbo-titulo').textContent=cat==='acessorios'?'Refil ou Borracha':'Tabela de carimbos';
- $('carimbo-subtitulo').textContent=cat==='acessorios'?'Refil com tinta preta: padrão. Consultar outras opções de refil disponíveis.':cat==='madeira-logo'?'Valores por tamanho.':'Valores por modelo e acessórios.';
+ $('carimbo-subtitulo').textContent=cat==='acessorios'?'Refil com tinta preta: padrão. Consultar outras opções de refil disponíveis.':cat==='madeira-logo'?'Valores por tamanho.':cat==='madeira'?'O preço varia conforme o número de linhas de texto. A largura padrão é de 7 cm, e cada linha tem 0,5 cm de altura.':'Valores por modelo e acessórios.';
  document.querySelector('input[name="carimbo-acessorio"][value="refil"]').checked=false;
  $('carimbo-acessorio-tipo').hidden=cat!=='acessorios';
  $('carimbo-modelo').innerHTML=carimboTabelas[cat].map(([n],i)=>`<option value="${i}">${n}</option>`).join('');
