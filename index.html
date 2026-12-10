@@ -586,7 +586,9 @@ pre{padding:10px;margin-top:7px;font-size:12px;line-height:1.45}
  <div class="feedback-orcamento" id="carimbo-feedback" aria-live="polite"></div>
  <p class="external-price-note">Automático: consultar cores disponíveis em estoque. Nº 50 somente sob encomenda. Prazo de produção: até 1 dia útil.</p>
  </section><section class="panel preview-panel"><b>Prévia para WhatsApp</b><pre id="carimbo-previa"></pre></section></div>
- <div class="carimbo-side"><aside class="panel catalog"><h2 class="catalog-title">Tabela de carimbos</h2><p class="catalog-hint">Valores por modelo e acessórios.</p>
+ <div class="carimbo-side">
+ <div id="carimbo-foto-automatico" style="text-align:center;margin-bottom:10px"><img src="assets/carimbo-nykon-302-autotintado.jpg" alt="Carimbos automáticos Nykon de diversas cores" width="1200" height="839" style="width:240px;max-width:100%;height:auto;vertical-align:middle;border-radius:8px"></div>
+ <aside class="panel catalog"><h2 class="catalog-title">Tabela de carimbos</h2><p class="catalog-hint">Valores por modelo e acessórios.</p>
  <div class="table-scroll"><table class="external-table"><thead><tr><th>Modelo</th><th>Valor</th></tr></thead><tbody id="carimbo-tabela"></tbody></table></div></aside>
 
 </div></div>
@@ -1875,6 +1877,7 @@ let carimboMensagem='';
 function carimboCategoria(){return document.querySelector('input[name="carimbo-categoria"]:checked').value;}
 function carimboAtualizarModelos(){
  const cat=carimboCategoria();
+ $('carimbo-foto-automatico').hidden=cat!=='automatico';
  $('carimbo-acessorio-tipo').hidden=cat!=='acessorios';
  $('carimbo-modelo').innerHTML=carimboTabelas[cat].map(([n],i)=>`<option value="${i}">${n}</option>`).join('');
  document.querySelector('input[name="carimbo-acessorio"][value="borracha"]').checked=true;
