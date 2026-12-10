@@ -596,9 +596,9 @@ pre{padding:10px;margin-top:7px;font-size:12px;line-height:1.45}
  <label><input type="radio" name="carimbo-categoria" value="acessorios"> Acessórios</label></div></div>
  <div class="field"><label for="carimbo-modelo">Modelo</label><select id="carimbo-modelo" class="blocos-select"></select></div>
  <div class="field" id="carimbo-acessorio-tipo" hidden><label>Tipo de acessório</label><div class="vinil-opcoes">
- <label><input type="radio" name="carimbo-acessorio" value="borracha" checked> Borracha</label>
- <label><input type="radio" name="carimbo-acessorio" value="refil"> Refil com tinta</label>
- <label><input type="radio" name="carimbo-acessorio" value="ambos"> Borracha + refil</label></div></div>
+ <label><input type="checkbox" name="carimbo-acessorio" value="borracha" checked> Borracha</label>
+ <label><input type="checkbox" name="carimbo-acessorio" value="refil"> Refil com tinta</label>
+ </div></div>
  <div class="field"><label for="carimbo-quantidade">Quantidade</label><input type="number" id="carimbo-quantidade" min="1" step="1" value="1"></div>
  <div class="carimbo-resumo">
  <div class="field"><label for="carimbo-prazo">Prazo de produção</label><input id="carimbo-prazo" type="text" value="até 1 dia útil" readonly></div>
@@ -617,7 +617,7 @@ pre{padding:10px;margin-top:7px;font-size:12px;line-height:1.45}
  <div id="carimbo-foto-automatico">
  <img class="foto-lateral shiny" src="assets/shiny-s722.jpg" alt="Carimbos de bolso Shiny S-722">
  <img class="foto-lateral trodat" src="assets/trodat-pocket.jpg" alt="Carimbos de bolso Pocket Printy Trodat"><img src="assets/carimbo-nykon-302-autotintado.jpg" alt="Carimbos automáticos Nykon de diversas cores" width="1200" height="839"></div>
- <aside class="panel catalog"><h2 class="catalog-title">Tabela de carimbos</h2><p class="catalog-hint">Valores por modelo e acessórios.</p>
+ <aside class="panel catalog"><h2 class="catalog-title" id="carimbo-titulo">Tabela de carimbos</h2><p class="catalog-hint" id="carimbo-subtitulo">Valores por modelo e acessórios.</p>
  <div class="table-scroll"><table class="external-table"><thead><tr><th>Modelo</th><th>Valor</th></tr></thead><tbody id="carimbo-tabela"></tbody></table></div></aside>
 
 </div></div>
@@ -1900,13 +1900,16 @@ const carimboTabelas={
  automatico:[['Carimbo nº 301',30],['Carimbo nº 302',40],['Carimbo nº 303',45],['Carimbo nº 304',55],['Carimbo nº 305',70],['CNPJ (355)',80],['Assinatura',56],['Handy Stamp (bolso)',60],['Datador',60]],
  madeira:[...Array.from({length:12},(_,i)=>[`${i+1} ${i===0?'linha':'linhas'} - 7 cm × ${((i+1)*0.05).toFixed(2).replace('.',',')} cm`,[12.50,14.50,16,18.50,20,22,24,28.50,30,35,40,45][i]]),['CNPJ madeira',35]],
  'madeira-logo':[['3×3 cm',20],['4×4 cm',23],['5×5 cm',25],['6×6 cm',30],['7×7 cm',38],['8×8 cm',40],['9×9 cm',45],['10×10 cm',62],['12×12 cm',72]],
- acessorios:[['Nº 10, Nº 20 e Handy Stamp',{borracha:20,refil:17,ambos:27}],['Nº 30, Nº 40',{borracha:25,refil:23,ambos:32}],['CNPJ',{borracha:25,refil:25,ambos:45}]]
+ acessorios:[['Nº 10, Nº 20 e Handy Stamp',20],['Nº 30, Nº 40',25],['CNPJ',25]]
 };
 let carimboMensagem='';
 function carimboCategoria(){return document.querySelector('input[name="carimbo-categoria"]:checked').value;}
 function carimboAtualizarModelos(){
  const cat=carimboCategoria();
  $('carimbo-foto-automatico').hidden=cat!=='automatico';
+ $('carimbo-titulo').textContent=cat==='acessorios'?'Refil ou Borracha':'Tabela de carimbos';
+ $('carimbo-subtitulo').textContent=cat==='acessorios'?'Refil com tinta preta: padrão. Consultar outras opções de refil disponíveis.':'Valores por modelo e acessórios.';
+ document.querySelector('input[name="carimbo-acessorio"][value="refil"]').checked=false;
  $('carimbo-acessorio-tipo').hidden=cat!=='acessorios';
  $('carimbo-modelo').innerHTML=carimboTabelas[cat].map(([n],i)=>`<option value="${i}">${n}</option>`).join('');
  document.querySelector('input[name="carimbo-acessorio"][value="borracha"]').checked=true;
@@ -1919,15 +1922,18 @@ function carimboCalcular(){
  if(cor.dataset.modelo!==item?.[0]) cor.value='';
  cor.dataset.modelo=item?.[0] || '';
  $('carimbo-campo-cor').hidden=!modeloComCor;
- const tipo=document.querySelector('input[name="carimbo-acessorio"]:checked').value;
- const valido=item&&Number.isSafeInteger(q)&&q>0;
- const unitario=item?(cat==='acessorios'?item[1][tipo]:item[1]):0;
+ const selecionados=document.querySelectorAll('input[name="carimbo-acessorio"]:checked');
+ const tipo=selecionados.length===2?'ambos':selecionados[0]?.value;
+ const faltaAcessorio=cat==='acessorios' && !tipo;
+ const adicional=cat==='acessorios' && tipo==='ambos'?8.50:0;
+ const valido=item && !faltaAcessorio && Number.isSafeInteger(q) && q>0;
+ const unitario=item?item[1]+adicional:0;
  const extra=valorArte('carimbo');
  const total=valido?Math.round((q*unitario+extra)*100)/100:0;
  $('carimbo-total').textContent=money(total);$('carimbo-copiar').disabled=!valido;
- $('carimbo-erro').textContent=valido?'':'Informe uma quantidade inteira maior que zero.';
+ $('carimbo-erro').textContent=faltaAcessorio?'Selecione borracha, refil ou os dois.':valido?'':'Informe uma quantidade inteira maior que zero.';
  $('carimbo-detalhes').textContent=valido?q+' unidade(s) · '+money(unitario)+' por unidade':'';
- $('carimbo-tabela').innerHTML=carimboTabelas[cat].map(([n,v],i)=>`<tr class="${i===idx?'active':''}" data-carimbo="${i}"><td>${n}</td><td>${money(typeof v==='number'?v:v[tipo])}</td></tr>`).join('');
+ $('carimbo-tabela').innerHTML=carimboTabelas[cat].map(([n,v],i)=>`<tr class="${i===idx?'active':''}" data-carimbo="${i}"><td>${n}</td><td>${money(v+adicional)}</td></tr>`).join('');
  const descricao=cat==='automatico'?'Carimbo automático':cat==='madeira'?'Carimbo de madeira':cat==='madeira-logo'?'Carimbo de madeira com logo':'Acessório para carimbo';
  carimboMensagem=valido?'Segue orçamento:\nProduto: '+descricao+' - '+item[0]+(modeloComCor && cor.value?' (cor da caixinha: '+cor.value+')':'')+(cat==='acessorios'?' - '+({borracha:'Borracha',refil:'Refil com tinta',ambos:'Borracha + refil'}[tipo]):'')+'\nQuantidade: '+q+' '+(q===1?'unidade':'unidades')+(extra?'\nCriação de arte: '+money(extra):'')+'\n*VALOR TOTAL: '+money(total)+'*\nPrazo de produção: até 1 dia útil':'';
  if(valido)carimboMensagem=detalharArteNoOrcamento(carimboMensagem,'carimbo',q*unitario);
