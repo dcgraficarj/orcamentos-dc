@@ -1086,6 +1086,10 @@ atualizaExterna();
 
 // BLOCOS: 2 produtos, cada um com tamanhos e suas faixas de preços.
 // Preço unitário de cada faixa = valor informado / quantidade de referência.
+const inicioReajustePB = Date.parse('2027-01-04T00:00:00-03:00');
+function adicionalPorImpressaoPB(quantidade, agora = Date.now()) {
+ return quantidade >= 500 && agora >= inicioReajustePB ? 0.03 : 0;
+}
 const blocosCatalogo={
  '1':{nome:'Bloco PB 1 via padrão - 100 folhas cada',vias:1,tamanhos:[
   {tamanho:'10×7 cm',multiplo:8,precos:[[8,40],[16,72],[24,84],[40,95]]},
@@ -1220,13 +1224,14 @@ function atualizarBlocos(resetQuantidade=false){
  const folhas=produto.carbonado?(vias===3?150:100):(produto.folhas||100);
  // O aproveitamento por A4 coincide com o múltiplo da produção.
  // Para acabamento, 1, 2 e 3 vias têm a MESMA base de 100 folhas por bloco.
- // As 150 folhas reais de 3 vias são mantidas somente na descrição e produção.
+ // O reajuste de impressão usa todas as folhas reais, inclusive nas 3 vias.
  const artesPorA4=p.multiplo;
  const folhasA4Reais=Math.ceil(q*folhas/artesPorA4);
  const folhasA4Cobranca=Math.ceil(q*100/artesPorA4);
  const grupos500=Math.ceil(folhasA4Cobranca/500);
  const adicional=precoAcabamento*grupos500;
- const precoFinal=Math.round((precoBase+adicional+extraSerrilha+extraNumeracao)*100)/100;
+ const reajustePB = ['1','2','3'].includes(blocoCodigo) ? folhasA4Reais * adicionalPorImpressaoPB(folhasA4Reais) : 0;
+ const precoFinal=Math.round((precoBase+reajustePB+adicional+extraSerrilha+extraNumeracao)*100)/100;
  const prazoBlocos=produto.acabamentoIncluso?(precoFinal<=250?'até 3 dias úteis':'até 4 dias úteis'):(produto.carbonado?'a partir de 3 dias úteis':'até 3 dias úteis');
  $('blocos-prazo').value=prazoBlocos;
  $('blocos-total').textContent=money(precoFinal+valorArte("blocos"));
@@ -1397,13 +1402,15 @@ function impCalcular(){
  $('imp-copiar').disabled=!!erro;
  $('imp-feedback').textContent='';
  if(erro){$('imp-total').textContent='R$ 0,00';$('imp-detalhes').textContent='Aguardando dados válidos';impMensagem=lojaFormatarPix(impMensagem,'imp');$('imp-previa').textContent=erro;impMensagem='';return;}
- const totalImp=Math.round((q*faixa.preco+Number.EPSILON)*100)/100;
+ const precoImpressao = !ehCor && tam==='A4' && papel==='offset'
+  ? faixa.preco + adicionalPorImpressaoPB(q) : faixa.preco;
+ const totalImp=Math.round((q*precoImpressao+Number.EPSILON)*100)/100;
  const totalEnc=incluir?Math.round(precoEnc*apostilas*100)/100:0;
  const total=Math.round((totalImp+totalEnc)*100)/100;
  const nomePapel=papel==='offset'?'Offset / Sulfite 75g':papel==='adesivo'?'Adesivo':impRotuloCartao(tam)+' '+gram+'g';
  const nomeLado=papel==='offset'||impProdutoAtual==='2'?'':lado==='frente'?' - Frente':' - Frente e Verso';
  $('imp-total').textContent=money(total+valorArte("imp"));
- $('imp-detalhes').textContent=incluir?'Impressão: '+money(totalImp)+' · Encadernação: '+money(totalEnc):'Valor por impressão: '+money(faixa.preco)+' · '+q.toLocaleString('pt-BR')+' impressões';
+ $('imp-detalhes').textContent=incluir?'Impressão: '+money(totalImp)+' · Encadernação: '+money(totalEnc):'Valor por impressão: '+money(precoImpressao)+' · '+q.toLocaleString('pt-BR')+' impressões';
  impMensagem='Segue orçamento:\nProduto: '+impNome()+' - Tamanho '+tam+' - '+nomePapel+nomeLado+
  '\nQuantidade: '+q.toLocaleString('pt-BR')+' '+(q===1?'impressão':'impressões')+
  (incluir?'\nValor das impressões: '+money(totalImp)+'\nEncadernação Espiral: '+apostilas+' '+(apostilas===1?'unidade':'unidades')+' ('+(encLados==='frenteVerso'?'frente e verso':'só frente')+', '+folhas+' '+(folhas===1?'folha':'folhas')+' físicas cada) - '+money(totalEnc):'')+
