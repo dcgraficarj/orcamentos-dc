@@ -687,7 +687,7 @@ pre{padding:10px;margin-top:7px;font-size:12px;line-height:1.45}
  <div class="workspace"><div class="maincolumn">
   <section class="panel">
    <div class="field"><label>Material selecionado</label><div class="externa-produto">Pulseira Laserband — impressão em preto</div></div>
-   <div class="field"><label for="pulseiras-quantidade">Quantidade</label><select class="blocos-select" id="pulseiras-quantidade"><option value="100">100 unidades</option><option value="200">200 unidades</option><option value="300">300 unidades</option><option value="500">500 unidades</option><option value="1000">1.000 unidades</option></select></div>
+   <div class="field"><label for="pulseiras-quantidade">Quantidade</label><select class="blocos-select" id="pulseiras-quantidade"><option value="50">50 unidades</option><option value="100" selected>100 unidades</option><option value="200">200 unidades</option><option value="300">300 unidades</option><option value="500">500 unidades</option><option value="1000">1.000 unidades</option><option value="consulta">Acima de 1.000 unidades</option></select></div>
    <div class="field">
     <label for="pulseiras-cor">Cor da pulseira</label>
     <select class="blocos-select" id="pulseiras-cor">
@@ -720,11 +720,13 @@ pre{padding:10px;margin-top:7px;font-size:12px;line-height:1.45}
    <a href="assets/cores-pulseiras.webp" target="_blank" rel="noopener" title="Ampliar cartela de cores"><img src="assets/cores-pulseiras.webp" alt="Dez cores disponíveis para pulseiras, fracionadas de 50 em 50. Abrir cartela ampliada" width="1105" height="819"></a>
   </div>
   <div class="table-scroll"><table class="external-table"><thead><tr><th>Quantidade</th><th>Valor total</th></tr></thead><tbody id="pulseiras-tabela">
+   <tr data-pulseiras-quantidade="50"><td>50 unidades</td><td>R$ 35,00</td></tr>
    <tr data-pulseiras-quantidade="100"><td>100 unidades</td><td>R$ 55,00</td></tr>
    <tr data-pulseiras-quantidade="200"><td>200 unidades</td><td>R$ 110,00</td></tr>
    <tr data-pulseiras-quantidade="300"><td>300 unidades</td><td>R$ 155,00</td></tr>
    <tr data-pulseiras-quantidade="500"><td>500 unidades</td><td>R$ 255,00</td></tr>
    <tr data-pulseiras-quantidade="1000"><td>1.000 unidades</td><td>R$ 490,00</td></tr>
+   <tr data-pulseiras-quantidade="consulta"><td>Acima de 1.000 unidades</td><td>Consultar prazo e valores</td></tr>
   </tbody></table></div>
  </aside></div>
 </section>
@@ -2204,9 +2206,24 @@ document.addEventListener('pointerdown',e=>{if(!$('busca-container').contains(e.
 
 
 /* PULSEIRAS: valores totais exatos por tiragem, impressão em preto. */
-const pulseirasPrecos={100:55,200:110,300:155,500:255,1000:490};
+const pulseirasObs='Obs: As pulseiras são resistentes à água, porém não são recomendadas para uso intenso em água, como no mar ou na piscina. Lacre reagente à luz negra. Impressão a laser.';
+const pulseirasPrecos={50:35,100:55,200:110,300:155,500:255,1000:490};
 let pulseirasMensagem='';
 function pulseirasAtualizar(){
+ const consulta=$('pulseiras-quantidade').value==='consulta';
+ const cor=$('pulseiras-cor').value;
+ const material='Pulseira Laserband (impressão em preto)'+(cor?' - Cor da pulseira: '+cor:'');
+ $('pulseiras-prazo').disabled=consulta;
+ document.querySelector('[data-cart-add="pulseiras"]').disabled=consulta;
+ if(consulta){
+  $('pulseiras-erro').textContent='';
+  $('pulseiras-feedback').textContent='';
+  $('pulseiras-copiar').disabled=false;
+  $('pulseiras-total').textContent='Sob consulta';
+  pulseirasMensagem=[material,'Acima de 1.000 unidades: consultar prazo e valores.',pulseirasObs].join('\n');
+  $('pulseiras-previa').textContent=pulseirasMensagem;
+  return;
+ }
  const quantidade=Number($('pulseiras-quantidade').value),base=pulseirasPrecos[quantidade];
  const prazoRaw=$('pulseiras-prazo').value.trim(),dias=Number(prazoRaw);
  const erro=!Object.hasOwn(pulseirasPrecos,quantidade)?'Selecione uma quantidade cadastrada.':prazoRaw&&(!Number.isSafeInteger(dias)||dias<1)?'Informe um prazo inteiro de pelo menos 1 dia útil.':'';
@@ -2214,8 +2231,7 @@ function pulseirasAtualizar(){
  $('pulseiras-total').textContent=money((base||0)+valorArte('pulseiras'));
  if(erro){pulseirasMensagem='';$('pulseiras-previa').textContent=erro;return;}
  const prazo=prazoRaw?'até '+dias+' '+(dias===1?'dia útil':'dias úteis'):'a confirmar';
- const cor=$('pulseiras-cor').value;
- let texto='Segue orçamento:\nMaterial: Pulseira Laserband (impressão em preto)'+(cor?' - Cor da pulseira: '+cor:'')+'\nQuantidade: '+quantidade+' unidades\n*VALOR TOTAL: '+money(base+valorArte('pulseiras'))+'*\nPrazo de produção: '+prazo;
+ let texto='Segue orçamento:\nMaterial: '+material+'\n'+pulseirasObs+'\nQuantidade: '+quantidade+' unidades\n*VALOR TOTAL: '+money(base+valorArte('pulseiras'))+'*\nPrazo de produção: '+prazo;
  texto=detalharArteNoOrcamento(texto,'pulseiras',base);
  pulseirasMensagem=lojaFormatarPix(texto,'pulseiras');$('pulseiras-previa').textContent=pulseirasMensagem;
 }
@@ -2351,6 +2367,7 @@ const cartInfos={
  finalano:{msg:()=>finalanoMensagem,preview:'finalano-previa',val:'finalano-total'}
 };
 function cartAdd(setor){
+ if(setor==='pulseiras' && $('pulseiras-quantidade').value==='consulta') return;
  const cfg=cartInfos[setor];let msg=cfg.msg();
  const copyButton=$(setor==='roland'?'copiar':setor+'-copiar');
  if(!msg||copyButton.disabled){alert('Preencha um orçamento válido antes de adicionar ao carrinho.');return;}
@@ -2364,7 +2381,7 @@ function cartAdd(setor){
  const produto=get('Material: ')||get('Produto: ')||'Material';
  const quantidade=get('Quantidade: ')||'1 unidade';
  const prazo=setor==='bottons'?get('Prazo estimado de produção: '):get('Prazo de produção: ');
- const detalhe=lines.filter(l=>/^(Impressão:|Acabamento:|Dados variáveis:|Modelo:|Tecido após costura:|Altura:|[0-9]+ folhas por bloco)/.test(l)||(setor==='bottons'&&/^(Preço unitário:|Condição de preço:|Criação de arte:)/.test(l))).join(' | ');
+ const detalhe=lines.filter(l=>(setor==='pulseiras'&&l.startsWith('Obs:'))||/^(Impressão:|Acabamento:|Dados variáveis:|Modelo:|Tecido após costura:|Altura:|[0-9]+ folhas por bloco)/.test(l)||(setor==='bottons'&&/^(Preço unitário:|Condição de preço:|Criação de arte:)/.test(l))).join(' | ');
  cart.push({setor,incluirPixLoja:setor!=='grafemimos'&&!!$('loja-pix-'+setor)?.checked,incluirPixGrafemimos:setor==='grafemimos'&&$('grafemimos-incluir-pix').checked,descricao:produto,quantidade,detalhe,prazo,base:Math.round(original*100)/100,arte:Math.round(arte*100)/100});
  cartPersist();
  const feedback=$(setor==='roland'?'feedback':setor+'-feedback');if(feedback)feedback.textContent='Item adicionado ao carrinho!';
