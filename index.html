@@ -2207,6 +2207,7 @@ document.addEventListener('pointerdown',e=>{if(!$('busca-container').contains(e.
 
 /* PULSEIRAS: valores totais exatos por tiragem, impressão em preto. */
 const pulseirasObs='Obs: As pulseiras são resistentes à água, porém não são recomendadas para uso intenso em água, como no mar ou na piscina. Lacre reagente à luz negra. Impressão a laser.';
+const pulseirasRodape='\n\n_'+pulseirasObs+'_';
 const pulseirasPrecos={50:35,100:55,200:110,300:155,500:255,1000:490};
 let pulseirasMensagem='';
 function pulseirasAtualizar(){
@@ -2220,7 +2221,7 @@ function pulseirasAtualizar(){
   $('pulseiras-feedback').textContent='';
   $('pulseiras-copiar').disabled=false;
   $('pulseiras-total').textContent='Sob consulta';
-  pulseirasMensagem=[material,'Acima de 1.000 unidades: consultar prazo e valores.',pulseirasObs].join('\n');
+  pulseirasMensagem=[material,'Acima de 1.000 unidades: consultar prazo e valores.'].join('\n')+pulseirasRodape;
   $('pulseiras-previa').textContent=pulseirasMensagem;
   return;
  }
@@ -2231,9 +2232,9 @@ function pulseirasAtualizar(){
  $('pulseiras-total').textContent=money((base||0)+valorArte('pulseiras'));
  if(erro){pulseirasMensagem='';$('pulseiras-previa').textContent=erro;return;}
  const prazo=prazoRaw?'até '+dias+' '+(dias===1?'dia útil':'dias úteis'):'a confirmar';
- let texto='Segue orçamento:\nMaterial: '+material+'\n'+pulseirasObs+'\nQuantidade: '+quantidade+' unidades\n*VALOR TOTAL: '+money(base+valorArte('pulseiras'))+'*\nPrazo de produção: '+prazo;
+ let texto='Segue orçamento:\nMaterial: '+material+'\nQuantidade: '+quantidade+' unidades\n*VALOR TOTAL: '+money(base+valorArte('pulseiras'))+'*\nPrazo de produção: '+prazo;
  texto=detalharArteNoOrcamento(texto,'pulseiras',base);
- pulseirasMensagem=lojaFormatarPix(texto,'pulseiras');$('pulseiras-previa').textContent=pulseirasMensagem;
+ pulseirasMensagem=lojaFormatarPix(texto,'pulseiras')+pulseirasRodape;$('pulseiras-previa').textContent=pulseirasMensagem;
 }
 $('pulseiras-cor').addEventListener('change',pulseirasAtualizar);
 $('pulseiras-quantidade').addEventListener('change',pulseirasAtualizar);
@@ -2313,7 +2314,8 @@ function cartTexto(){
  const soGrafemimos=cart.every(x=>x.setor==='grafemimos');
  let texto=(soGrafemimos?grafemimosCabecalho+'\n\n':'')+'Segue orçamento:\n\n';
  cartLineItems().forEach((x,i)=>{
-  texto+=(!soGrafemimos&&x.setor==='grafemimos'?grafemimosCabecalho+'\n':'')+'*'+(i+1)+'*. '+x.descricao+'\nQuantidade: '+x.quantidade+'\n'+(x.detalhe?x.detalhe+'\n':'')+
+  const detalhe=x.setor==='pulseiras' && x.detalhe===pulseirasObs?'':x.detalhe;
+  texto+=(!soGrafemimos&&x.setor==='grafemimos'?grafemimosCabecalho+'\n':'')+'*'+(i+1)+'*. '+x.descricao+'\nQuantidade: '+x.quantidade+'\n'+(detalhe?detalhe+'\n':'')+
   ($('cart-incluir-unitario').checked?'Valor unitário: '+cartMoney(x.base/cartQuantidadeNumerica(x.quantidade))+'\n':'')+
   (x.arte>0?'Valor: '+cartMoney(x.base)+'\nCriação de arte: '+cartMoney(x.arte)+'\n':'')+
   '*VALOR TOTAL DO ITEM: '+cartMoney(x.valor)+'*'+(x.prazo?'\n'+(x.setor==='bottons'?'Prazo estimado de produção: ':'Prazo de produção: ')+x.prazo:'')+
@@ -2322,6 +2324,7 @@ function cartTexto(){
  texto+='*VALOR TOTAL DO PEDIDO: '+cartMoney(cartTotal())+'*';
  if(cart.some(x=>x.setor!=='grafemimos'&&x.incluirPixLoja))texto+='\n\n'+lojaPix;
  if(cart.some(x=>x.setor==='grafemimos'&&x.incluirPixGrafemimos))texto+='\n\n'+grafemimosPix;
+ if(cart.some(x=>x.setor==='pulseiras'))texto+=pulseirasRodape;
  return texto;
 }
 function cartRender(){
@@ -2381,7 +2384,7 @@ function cartAdd(setor){
  const produto=get('Material: ')||get('Produto: ')||'Material';
  const quantidade=get('Quantidade: ')||'1 unidade';
  const prazo=setor==='bottons'?get('Prazo estimado de produção: '):get('Prazo de produção: ');
- const detalhe=lines.filter(l=>(setor==='pulseiras'&&l.startsWith('Obs:'))||/^(Impressão:|Acabamento:|Dados variáveis:|Modelo:|Tecido após costura:|Altura:|[0-9]+ folhas por bloco)/.test(l)||(setor==='bottons'&&/^(Preço unitário:|Condição de preço:|Criação de arte:)/.test(l))).join(' | ');
+ const detalhe=setor==='pulseiras'?pulseirasObs:lines.filter(l=>/^(Impressão:|Acabamento:|Dados variáveis:|Modelo:|Tecido após costura:|Altura:|[0-9]+ folhas por bloco)/.test(l)||(setor==='bottons'&&/^(Preço unitário:|Condição de preço:|Criação de arte:)/.test(l))).join(' | ');
  cart.push({setor,incluirPixLoja:setor!=='grafemimos'&&!!$('loja-pix-'+setor)?.checked,incluirPixGrafemimos:setor==='grafemimos'&&$('grafemimos-incluir-pix').checked,descricao:produto,quantidade,detalhe,prazo,base:Math.round(original*100)/100,arte:Math.round(arte*100)/100});
  cartPersist();
  const feedback=$(setor==='roland'?'feedback':setor+'-feedback');if(feedback)feedback.textContent='Item adicionado ao carrinho!';
