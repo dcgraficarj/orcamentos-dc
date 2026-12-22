@@ -320,16 +320,10 @@ pre{padding:10px;margin-top:7px;font-size:12px;line-height:1.45}
 #carimbo-campo-cor[hidden] {display:none}
 @media (max-width:760px) {.carimbo-resumo {grid-template-columns:1fr}}
 .carimbo-promocao {margin-left:4px;padding:2px 5px;border-radius:4px;background:#f3f0e5;color:#635735;font-weight:normal}
-#tabela .divisao-roland th {
- position:static;
- text-align:left;
- color:#805337;
- background:#fff6ef;
- border-top:1px solid #efc5a7;
- padding:6px;
- font-size:12px;
- cursor:default;
-}
+#setor-roland .catalog .table-scroll {max-height:none;overflow:visible}
+#setor-roland .catalog td:nth-child(2) {overflow-wrap:anywhere}
+#tabela .terceiro-roland {margin-left:6px;color:#765339;background:#fff1df;padding:2px 5px;border-radius:4px}
+
 .pulseiras-fotos {display:grid;grid-template-columns:1fr 1.35fr;align-items:center;gap:12px;margin:12px 0 16px}
 .pulseiras-fotos img {display:block;width:100%;height:auto;border-radius:8px}
 .pulseiras-fotos a {cursor:zoom-in}
@@ -894,12 +888,12 @@ const produtos={
 '19':['Papel Fotográfico - Glossy 240g',190],
 '20':['Papel Fotográfico Glossy 180g',170],
 '21':['Totem',300],
-'22':['Adesivo pequeno formato (menor que 2,5 cm)',170,{ordem:1.1,diasExtras:1}],
+'22':['Adesivo pequeno formato (menor que 2,5 cm)',170,{diasExtras:1}],
 '23':['Lona sem acabamento',70],
 '24':['Lona apenas com refile',70],
 '25':['Lona com ilhós + reforço',90],
 '26':['Lona 440g - BackLight (MC) sem acabamento',95],
-'27':['Adesivo com corte especial - formato',90,{ordem:1.2,diasExtras:1}]
+'27':['Adesivo com corte especial - formato',90,{diasExtras:1}]
 };
 const $=id=>document.getElementById(id);
 const money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -983,20 +977,13 @@ $('codigo').addEventListener('blur',()=>{const s=$('codigo').value.trim();if(s&&
 $('limpar').addEventListener('click',()=>{resetArte('roland');['codigo','altura','largura','quantidade','prazo'].forEach(id=>$(id).value='');document.querySelector('input[name="vinil"][value="Branco"]').checked=true;document.querySelector('input[name="roland-valor"][value="minimo"]').checked=true;atualiza();$('codigo').focus()});
 $('copiar').addEventListener('click',async()=>{if(!mensagem)return;try{await navigator.clipboard.writeText(mensagem);$('feedback').textContent='Orçamento copiado! Cole no WhatsApp com Ctrl + V.'}catch(e){const ta=document.createElement('textarea');ta.value=mensagem;document.body.appendChild(ta);ta.select();let ok=document.execCommand('copy');ta.remove();$('feedback').textContent=ok?'Orçamento copiado! Cole no WhatsApp com Ctrl + V.':'Não foi possível copiar automaticamente. Selecione o texto da prévia e copie com Ctrl + C.'}});
 function materiaisRolandOrdenados(catalogo) {
- const ordem = ([codigo, item]) => item[2]?.ordem ?? Number(codigo);
- return Object.entries(catalogo).sort((a, b) => ordem(a) - ordem(b));
+ return Object.entries(catalogo).sort(([a], [b]) => Number(a) - Number(b));
 }
 function montarTabelaRoland(catalogo) {
- const internos = [];
- const terceirizados = [];
- for (const [codigo, [nome, valor]] of materiaisRolandOrdenados(catalogo)) {
-  const grupo = /\((MC|GR)\)/i.test(nome) ? terceirizados : internos;
-  grupo.push(`<tr data-codigo="${codigo}" title="Selecionar material"><td>${codigo}</td><td>${nome}</td><td>${money(valor)}</td></tr>`);
- }
- if (terceirizados.length) {
-  internos.push('<tr class="divisao-roland"><th colspan="3">Terceirizados</th></tr>', ...terceirizados);
- }
- return internos.join('');
+ return materiaisRolandOrdenados(catalogo).map(([codigo, [nome, valor]]) => {
+  const selo = /\((MC|GR)\)/i.test(nome) ? '<small class="terceiro-roland">Terceirizado</small>' : '';
+  return `<tr data-codigo="${codigo}" title="Selecionar material"><td>${codigo}</td><td>${nome}${selo}</td><td>${money(valor)}</td></tr>`;
+ }).join('');
 }
 $('tabela').innerHTML=montarTabelaRoland(produtos);
 $('tabela').addEventListener('click',e=>{const tr=e.target.closest('tr[data-codigo]');if(!tr)return;$('codigo').value=tr.dataset.codigo;atualiza();$('altura').focus();window.scrollTo({top:0,behavior:'smooth'});});
